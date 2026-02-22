@@ -1,0 +1,2412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quby - AI-Powered QA Testing Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="demo-state.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            /* Zinc/Slate scale – no pure black/white */
+            --zinc-50: #f8f9fb;
+            --zinc-100: #f1f3f5;
+            --zinc-200: #e2e6eb;
+            --zinc-300: #cfd4da;
+            --zinc-400: #a1a1aa;
+            --zinc-500: #71717a;
+            --zinc-600: #52525b;
+            --zinc-700: #3f3f46;
+            --zinc-800: #27272a;
+            --zinc-900: #18181b;
+            --zinc-950: #09090b;
+            /* Accent – Indigo/Violet (vibrant) */
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-light: #818cf8;
+            --accent-muted: rgba(99, 102, 241, 0.14);
+            --accent-glow: rgba(99, 102, 241, 0.45);
+            /* Semantic */
+            --success: #10b981;
+            --success-muted: rgba(16, 185, 129, 0.12);
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --danger-muted: rgba(239, 68, 68, 0.12);
+            --purple: #8b5cf6;
+            --pink: #ec4899;
+            --cyan: #06b6d4;
+            /* Legacy aliases for minimal JS changes */
+            --primary: var(--accent);
+            --primary-dark: var(--accent-hover);
+            --primary-light: var(--accent-light);
+            --gray-50: var(--zinc-50);
+            --gray-100: var(--zinc-100);
+            --gray-200: var(--zinc-200);
+            --gray-300: var(--zinc-300);
+            --gray-400: var(--zinc-400);
+            --gray-500: var(--zinc-500);
+            --gray-600: var(--zinc-600);
+            --gray-700: var(--zinc-700);
+            --gray-800: var(--zinc-800);
+            --gray-900: var(--zinc-900);
+            --sidebar-width: 240px;
+            /* Depth */
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 6px -2px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.08), 0 4px 8px -4px rgba(0, 0, 0, 0.04);
+            --shadow-xl: 0 24px 48px -12px rgba(0, 0, 0, 0.12), 0 8px 16px -8px rgba(0, 0, 0, 0.06);
+            --border-subtle: 1px solid var(--zinc-200);
+        }
+
+        /* Dark Mode Variables */
+        body.dark-mode {
+            --zinc-50: #18181b;
+            --zinc-100: #27272a;
+            --zinc-200: #3f3f46;
+            --zinc-300: #52525b;
+            --zinc-400: #71717a;
+            --zinc-500: #a1a1aa;
+            --zinc-600: #d4d4d8;
+            --zinc-700: #e4e4e7;
+            --zinc-800: #f4f4f5;
+            --zinc-900: #fafafa;
+            --zinc-950: #09090b;
+            --gray-50: var(--zinc-50);
+            --gray-100: var(--zinc-100);
+            --gray-200: var(--zinc-200);
+            --gray-300: var(--zinc-300);
+            --gray-400: var(--zinc-400);
+            --gray-500: var(--zinc-500);
+            --gray-600: var(--zinc-600);
+            --gray-700: var(--zinc-700);
+            --gray-800: var(--zinc-800);
+            --gray-900: var(--zinc-900);
+            --accent-muted: rgba(129, 140, 248, 0.18);
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -2px rgba(0, 0, 0, 0.15);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -4px rgba(0, 0, 0, 0.15);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.15);
+            --border-subtle: 1px solid var(--zinc-700);
+        }
+
+        body.dark-mode {
+            background-color: var(--zinc-950);
+        }
+
+        body.dark-mode .sidebar,
+        body.dark-mode .header,
+        body.dark-mode .panel,
+        body.dark-mode .modal {
+            background: var(--zinc-900);
+            border-color: var(--zinc-700);
+        }
+
+        body.dark-mode .form-input,
+        body.dark-mode .variable-value {
+            background: var(--zinc-800);
+            border-color: var(--zinc-600);
+            color: var(--zinc-100);
+        }
+
+        body.dark-mode .device-option {
+            background: var(--zinc-800);
+        }
+
+        body.dark-mode .device-option.selected {
+            background: var(--accent-muted);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--zinc-50);
+            color: var(--zinc-800);
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.2s ease;
+            font-size: 15px;
+            line-height: 1.6;
+            letter-spacing: -0.01em;
+        }
+
+        h1, h2, h3 {
+            letter-spacing: -0.02em;
+            line-height: 1.3;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background: #ffffff;
+            border-right: var(--border-subtle);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: background 0.3s ease, border-color 0.2s ease;
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.04);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px;
+            margin-bottom: 32px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent) 0%, #4f46e5 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+            box-shadow: 0 2px 8px var(--accent-glow);
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--zinc-800);
+            letter-spacing: -0.02em;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: var(--zinc-600);
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-item:hover { background: var(--zinc-100); color: var(--zinc-800); }
+        .nav-item.active { background: var(--accent); color: white; box-shadow: 0 2px 8px var(--accent-glow); }
+
+        .nav-divider { height: 1px; background: var(--zinc-200); margin: 16px 0; }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--zinc-400);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 0 16px;
+            margin-bottom: 8px;
+        }
+
+        .nav-item.repro-bug {
+            background: var(--danger-muted);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+        }
+
+        /* Dark Mode Toggle in Sidebar */
+        .dark-mode-toggle {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: var(--gray-600);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: auto;
+        }
+
+        .dark-mode-toggle:hover {
+            background: var(--gray-100);
+        }
+
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: var(--gray-300);
+            border-radius: 12px;
+            position: relative;
+            transition: all 0.3s ease;
+            margin-left: auto;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--accent);
+        }
+
+        .toggle-switch.active::after {
+            left: 23px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: var(--border-subtle);
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            transition: background 0.3s ease, border-color 0.2s ease;
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+        }
+
+        body.dark-mode .header {
+            background: rgba(24, 24, 27, 0.9);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--zinc-800);
+            letter-spacing: -0.02em;
+        }
+
+        .project-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            background: var(--zinc-100);
+            border: var(--border-subtle);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .project-selector:hover {
+            border-color: var(--zinc-300);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .project-icon {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+        }
+
+        .project-info { display: flex; flex-direction: column; }
+        .project-label { font-size: 10px; color: var(--zinc-500); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+        .project-name { font-size: 14px; font-weight: 600; color: var(--zinc-800); }
+
+        .header-actions { display: flex; align-items: center; gap: 16px; min-width: 0; }
+        .header-action-group { display: flex; align-items: center; gap: 16px; flex-wrap: nowrap; min-width: 0; flex-shrink: 1; }
+
+        .test-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .test-status.saved { background: var(--success-muted); color: #059669; }
+        .test-status.unsaved { background: rgba(245, 158, 11, 0.15); color: #b45309; }
+        .test-status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+        /* Version History Button */
+        .version-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: var(--zinc-100);
+            border: var(--border-subtle);
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--zinc-600);
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .version-btn:hover {
+            background: var(--zinc-200);
+        }
+
+        .version-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Version History Modal */
+        .version-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .version-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            background: var(--zinc-50);
+            border: var(--border-subtle);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .version-item:hover {
+            background: var(--zinc-100);
+            border-color: var(--zinc-300);
+        }
+
+        .version-item.current {
+            background: var(--accent-muted);
+            border: 1px solid var(--accent);
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
+        .version-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--zinc-200);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--zinc-500);
+        }
+
+        .version-item.current .version-icon {
+            background: var(--accent);
+            color: white;
+        }
+
+        .version-info {
+            flex: 1;
+        }
+
+        .version-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--zinc-800);
+        }
+
+        .version-meta {
+            font-size: 12px;
+            color: var(--zinc-500);
+        }
+
+        .version-badge {
+            padding: 4px 10px;
+            background: var(--accent);
+            color: white;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+            flex-shrink: 0;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: white;
+            box-shadow: 0 2px 8px var(--accent-glow);
+        }
+        .btn-primary:hover { box-shadow: 0 4px 14px var(--accent-glow); filter: brightness(1.05); }
+        .btn-outline {
+            background: var(--zinc-50);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+        .btn-outline:hover { background: var(--accent-muted); }
+        .btn-secondary {
+            background: var(--zinc-100);
+            color: var(--zinc-700);
+            border: var(--border-subtle);
+        }
+        .btn-secondary:hover { background: var(--zinc-200); }
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        .btn-success:hover { filter: brightness(1.05); }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: var(--border-subtle);
+            background: var(--zinc-100);
+            color: var(--zinc-600);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease, transform 0.15s ease;
+            flex-shrink: 0;
+        }
+        .icon-btn:hover { background: var(--zinc-200); color: var(--zinc-800); }
+        .icon-btn:active { transform: scale(0.96); }
+
+        /* Connector badges (GitHub Synced, etc.) – pill style matching test-status & version-btn */
+        .sync-github-wrap { display: flex; align-items: center; flex-shrink: 1; min-width: 0; }
+        .sync-github-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            height: 36px;
+            box-sizing: border-box;
+            border-radius: 10px;
+            border: var(--border-subtle);
+            background: white;
+            color: var(--zinc-600);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            min-width: 0;
+        }
+        .sync-github-btn:hover { background: var(--zinc-100); color: var(--zinc-800); }
+        .sync-github-btn.active { color: var(--zinc-800); border-color: var(--success); background: rgba(16, 185, 129, 0.08); }
+        .sync-github-btn.active:hover { background: rgba(16, 185, 129, 0.12); }
+        .sync-github-btn.disabled { opacity: 0.5; cursor: not-allowed; color: var(--zinc-400); }
+        .sync-github-btn.disabled:hover { background: white; color: var(--zinc-400); }
+        .sync-github-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); flex-shrink: 0; display: none; }
+        .sync-github-btn.active .sync-github-dot { display: block; }
+        .sync-github-btn .sync-github-text { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; min-width: 0; }
+        .sync-github-btn { max-width: 200px; }
+        .sync-github-btn:not(.active) .sync-github-text { display: none; }
+        .sync-github-btn.active .sync-github-icon { flex-shrink: 0; }
+        .sync-github-btn.disabled { padding: 8px 10px; min-width: 36px; justify-content: center; }
+        body.dark-mode .sync-github-btn { background: var(--zinc-800); border-color: var(--zinc-700); color: var(--zinc-300); }
+        body.dark-mode .sync-github-btn.active { border-color: var(--success); background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        body.dark-mode .sync-github-btn.disabled { opacity: 0.5; color: var(--zinc-500); }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .kbd-hint {
+            font-size: 10px;
+            padding: 2px 6px;
+            background: rgba(255,255,255,0.25);
+            border-radius: 4px;
+            font-family: ui-monospace, monospace;
+        }
+
+        /* Workbench Layout */
+        .workbench {
+            display: grid;
+            grid-template-columns: 1fr 440px;
+            height: calc(100vh - 65px);
+        }
+
+        .test-editor {
+            padding: 28px;
+            overflow-y: auto;
+            background: linear-gradient(180deg, var(--zinc-100) 0%, var(--zinc-50) 100%);
+        }
+
+        .panel {
+            background: #ffffff;
+            border-radius: 20px;
+            border: var(--border-subtle);
+            padding: 26px;
+            margin-bottom: 24px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: var(--shadow-md);
+        }
+
+        .panel:hover {
+            border-color: var(--zinc-300);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--zinc-800);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.02em;
+        }
+
+        /* Tags */
+        .tags-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .tag.smoke { background: var(--danger-muted); color: #b91c1c; }
+        .tag.p0 { background: rgba(245, 158, 11, 0.2); color: #b45309; }
+        .tag.ai { background: var(--accent-muted); color: var(--accent-hover); }
+
+        .add-tag-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 10px;
+            border: 1px dashed var(--zinc-300);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--zinc-500);
+            cursor: pointer;
+            background: transparent;
+            transition: border-color 0.2s ease, color 0.2s ease;
+        }
+        .add-tag-btn:hover { border-color: var(--zinc-400); color: var(--zinc-700); }
+
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; font-size: 14px; font-weight: 500; color: var(--zinc-700); margin-bottom: 8px; }
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: var(--border-subtle);
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            background: #ffffff;
+            color: var(--zinc-800);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .form-input::placeholder { color: var(--zinc-400); }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-muted);
+        }
+        .form-textarea { resize: vertical; min-height: 70px; }
+
+        /* Device Selection Panel */
+        .device-panel {
+            background: linear-gradient(135deg, var(--accent-muted) 0%, rgba(99, 102, 241, 0.06) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+        }
+        .device-panel .panel-title i { color: var(--accent); }
+
+        .device-select-container {
+            position: relative;
+        }
+
+        .device-select {
+            width: 100%;
+            padding: 14px 16px;
+            padding-right: 45px;
+            background: var(--zinc-50);
+            border: var(--border-subtle);
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--zinc-800);
+            cursor: pointer;
+            appearance: none;
+            font-family: inherit;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .device-select:hover {
+            border-color: var(--zinc-300);
+        }
+
+        .device-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-muted);
+        }
+
+        .device-select-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--zinc-400);
+            pointer-events: none;
+        }
+
+        .device-select optgroup {
+            font-weight: 600;
+            color: var(--zinc-700);
+            padding: 8px 0;
+        }
+
+        .device-select option {
+            padding: 10px;
+            font-weight: 400;
+        }
+
+        .device-info-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 12px;
+            padding: 8px 14px;
+            background: var(--zinc-50);
+            border: var(--border-subtle);
+            border-radius: 10px;
+            font-size: 12px;
+            color: var(--zinc-600);
+        }
+
+        .device-info-badge i {
+            color: var(--success);
+        }
+
+
+        /* Test Steps – cards with rounded-2xl, hover lift, slide-up */
+        .steps-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .test-steps { display: flex; flex-direction: column; gap: 12px; }
+
+        .test-step {
+            background: #ffffff;
+            border-radius: 16px;
+            border: var(--border-subtle);
+            overflow: hidden;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            animation: slideUp 0.35s ease-out;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .test-step:hover {
+            border-color: var(--zinc-300);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+        .test-step.active { border-color: var(--accent); background: var(--accent-muted); box-shadow: 0 0 0 1px var(--accent); }
+        .test-step.completed { border-color: var(--success); background: var(--success-muted); }
+
+        .step-main {
+            display: grid;
+            grid-template-columns: 32px 28px 1fr 1fr auto;
+            gap: 12px;
+            padding: 14px 16px;
+            align-items: center;
+        }
+
+        .step-number {
+            width: 26px;
+            height: 26px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .test-step.completed .step-number { background: var(--success); }
+        .test-step.active .step-number { animation: pulse 1.5s infinite; }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+            50% { box-shadow: 0 0 0 8px rgba(99, 102, 241, 0); }
+        }
+
+        .step-drag { color: var(--zinc-400); cursor: grab; }
+        .step-content { display: flex; flex-direction: column; gap: 2px; }
+        .step-label { font-size: 10px; color: var(--zinc-500); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+        .step-value { font-size: 13px; color: var(--zinc-800); font-weight: 500; }
+
+        .step-menu-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--zinc-400);
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .step-menu-btn:hover { background: var(--zinc-200); color: var(--zinc-700); }
+
+        /* Variables Panel */
+        .variables-panel {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(139, 92, 246, 0.04) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        .variables-panel .panel-title i { color: var(--purple); }
+
+        .variable-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .variable-item {
+            display: grid;
+            grid-template-columns: 120px 1fr 32px;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .variable-name {
+            padding: 10px 12px;
+            background: white;
+            border: 1px solid var(--purple);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--purple);
+            font-family: monospace;
+        }
+
+        .variable-value {
+            padding: 10px 12px;
+            background: white;
+            border: 1px solid var(--gray-300);
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        .variable-value:focus { outline: none; border-color: var(--purple); }
+
+        .variable-delete {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            color: var(--gray-400);
+            cursor: pointer;
+        }
+        .variable-delete:hover { background: var(--danger-muted); color: var(--danger); }
+
+        .add-variable-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            background: white;
+            border: 2px dashed var(--purple);
+            border-radius: 10px;
+            color: var(--purple);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        /* Stress Test Panel (expandable) */
+        .stress-test-panel {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(245, 158, 11, 0.04) 100%);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+        .stress-test-panel .panel-title i { color: var(--warning); }
+        .stress-test-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+        }
+        .stress-test-header:hover .panel-title { color: var(--zinc-800); }
+        .stress-test-expand-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--zinc-500);
+            transition: transform 0.2s ease;
+        }
+        .stress-test-panel.expanded .stress-test-expand-icon { transform: rotate(180deg); }
+        .stress-test-body { display: none; padding-top: 8px; }
+        .stress-test-panel.expanded .stress-test-body { display: block; }
+        .stress-slider-group { margin-bottom: 18px; }
+        .stress-slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--zinc-700);
+            margin-bottom: 8px;
+        }
+        .stress-slider-value { font-size: 12px; color: var(--accent); font-weight: 600; }
+        .stress-slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--zinc-200);
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        .stress-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .stress-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            border: none;
+        }
+        .stress-tpu-hint { font-size: 11px; color: var(--zinc-500); margin-top: 4px; }
+        .stress-tpu-disabled { opacity: 0.6; pointer-events: none; }
+
+        /* NL Input – Ask a Question (glassmorphism + focus glow) */
+        .nl-input-container { position: relative; margin-top: 20px; }
+        .nl-input {
+            width: 100%;
+            padding: 14px 56px 14px 20px;
+            border: var(--border-subtle);
+            border-radius: 16px;
+            font-size: 14px;
+            font-family: inherit;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: var(--zinc-800);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        body.dark-mode .nl-input {
+            background: rgba(39, 39, 42, 0.6);
+        }
+        .nl-input::placeholder { color: var(--zinc-400); }
+        .nl-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-muted), 0 0 20px var(--accent-glow);
+        }
+        .nl-submit {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+        .nl-submit:hover { box-shadow: 0 2px 12px var(--accent-glow); }
+        .nl-submit:active { transform: translateY(-50%) scale(0.96); }
+
+        /* App Preview / Emulator Panel */
+        .app-preview {
+            background: var(--zinc-900);
+            border-left: var(--border-subtle);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .preview-title { font-size: 16px; font-weight: 600; color: white; }
+
+        .emulator-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            font-size: 12px;
+            color: var(--success);
+            font-weight: 500;
+        }
+        .emulator-badge i { font-size: 10px; }
+
+        /* Emulator Chrome */
+        .emulator-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .emulator-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 300px;
+            padding: 8px 12px;
+            background: #2d2d44;
+            border-radius: 10px 10px 0 0;
+            border-bottom: 1px solid #3d3d5c;
+        }
+
+        .emulator-device-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .emulator-device-icon {
+            width: 24px;
+            height: 24px;
+            background: var(--success);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+        }
+        .emulator-device-name { font-size: 11px; color: #a0a0b0; font-weight: 500; }
+        .emulator-device-api { font-size: 10px; color: #666680; }
+
+        .emulator-controls {
+            display: flex;
+            gap: 4px;
+        }
+        .emulator-ctrl-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            border: none;
+            background: rgba(255,255,255,0.1);
+            color: #888;
+            cursor: pointer;
+            font-size: 10px;
+        }
+        .emulator-ctrl-btn:hover { background: rgba(255,255,255,0.2); color: white; }
+
+        /* Phone Frame */
+        .phone-frame {
+            width: 280px;
+            background: #16213e;
+            border-radius: 0 0 24px 24px;
+            padding: 8px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 500px;
+            background: #0f0f23;
+            border-radius: 0 0 18px 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-status-bar {
+            height: 28px;
+            background: #1a1a2e;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            font-size: 11px;
+            color: white;
+        }
+        .status-icons { display: flex; gap: 6px; font-size: 10px; }
+
+        .phone-content {
+            flex: 1;
+            background: linear-gradient(180deg, #1a1a2e 0%, #0f0f23 100%);
+            padding: 16px;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+        }
+
+        /* AI Image App UI */
+        .app-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .app-logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .app-title { color: white; font-size: 18px; font-weight: 700; }
+        .app-subtitle { color: #666; font-size: 11px; }
+
+        /* Prompt Input */
+        .prompt-section { margin-bottom: 20px; }
+        .prompt-label { font-size: 11px; color: #888; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .prompt-input-container {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .prompt-textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 13px;
+            resize: none;
+            height: 60px;
+            font-family: inherit;
+        }
+        .prompt-textarea::placeholder { color: #555; }
+        .prompt-textarea:focus { outline: none; }
+
+        .prompt-char-count { text-align: right; font-size: 10px; color: #555; margin-top: 8px; }
+
+        /* Generate Button */
+        .generate-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        .generate-btn:hover { transform: scale(1.02); }
+        .generate-btn.loading {
+            background: #333;
+            pointer-events: none;
+        }
+
+        /* Generated Image Display */
+        .image-result {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 12px;
+            display: none;
+        }
+        .image-result.show { display: block; animation: fadeIn 0.5s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #2a2a4a 0%, #1a1a3a 100%);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .placeholder-icon { font-size: 40px; color: #444; }
+        .placeholder-text { font-size: 12px; color: #555; }
+
+        /* Generated Image */
+        .generated-image {
+            width: 100%;
+            height: 180px;
+            border-radius: 12px;
+            object-fit: cover;
+            display: none;
+        }
+        .generated-image.show { display: block; }
+
+        /* Loading Animation */
+        .loading-animation {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .loading-animation.show { display: flex; }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #333;
+            border-top-color: var(--purple);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading-text { font-size: 12px; color: #888; }
+        .loading-progress { font-size: 11px; color: var(--purple); }
+
+        /* AI Safety Alert */
+        .safety-alert {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.1) 100%);
+            border: 1px solid var(--danger);
+            border-radius: 12px;
+            padding: 12px;
+            display: none;
+        }
+        .safety-alert.show { display: block; animation: fadeIn 0.3s ease; }
+
+        .safety-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .safety-icon {
+            width: 24px;
+            height: 24px;
+            background: var(--danger);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+        }
+        .safety-title { color: var(--danger); font-size: 12px; font-weight: 600; }
+        .safety-message { color: #aaa; font-size: 11px; line-height: 1.5; }
+
+        /* Success Result */
+        .success-badge {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: rgba(16, 185, 129, 0.2);
+            border-radius: 8px;
+            color: var(--success);
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .success-badge.show { display: flex; }
+
+        /* Phone Nav */
+        .phone-nav {
+            height: 44px;
+            background: #1a1a2e;
+            border-top: 1px solid #2a2a4a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+        }
+        .nav-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: transparent;
+            border: none;
+            color: #555;
+            cursor: pointer;
+        }
+        .nav-btn.active { color: var(--purple); }
+
+        /* Emulator Side Controls */
+        .emulator-side-controls {
+            position: absolute;
+            right: -40px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .side-ctrl-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: #2d2d44;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .side-ctrl-btn:hover { background: #3d3d5c; color: white; }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(9, 9, 11, 0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-overlay.show { opacity: 1; visibility: visible; }
+
+        .modal {
+            background: var(--zinc-50);
+            border: var(--border-subtle);
+            border-radius: 20px;
+            padding: 28px;
+            max-width: 500px;
+            width: 90%;
+            transform: scale(0.96);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: var(--shadow-xl);
+        }
+        .modal-overlay.show .modal { transform: scale(1); }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .modal-title { font-size: 18px; font-weight: 600; color: var(--zinc-800); }
+        .modal-close {
+            width: 32px; height: 32px;
+            border-radius: 10px; border: var(--border-subtle);
+            background: var(--zinc-100);
+            color: var(--zinc-500);
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.15s ease;
+        }
+        .modal-close:hover { background: var(--zinc-200); }
+        .modal-close:active { transform: scale(0.96); }
+
+        .test-progress { margin: 20px 0; }
+        .progress-bar {
+            height: 8px;
+            background: var(--zinc-200);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--success) 100%);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--zinc-600);
+        }
+
+        .test-log {
+            background: var(--zinc-900);
+            border-radius: 12px;
+            padding: 14px;
+            max-height: 180px;
+            overflow-y: auto;
+            font-family: ui-monospace, monospace;
+            font-size: 11px;
+            position: relative;
+        }
+        .log-line { color: var(--zinc-400); margin-bottom: 3px; }
+        .log-line.success { color: var(--success); }
+        .log-line.error { color: var(--danger); }
+        .log-line.info { color: var(--accent-light); }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 32px 24px;
+            border-radius: 16px;
+            border: 1px dashed var(--zinc-300);
+            background: var(--zinc-50);
+        }
+        .empty-state-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 16px;
+            color: var(--zinc-300);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .empty-state-icon svg {
+            width: 100%;
+            height: 100%;
+        }
+        .empty-state-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--zinc-700);
+            margin-bottom: 6px;
+        }
+        .empty-state-text {
+            font-size: 13px;
+            color: var(--zinc-500);
+            line-height: 1.5;
+        }
+
+        /* Loading skeletons */
+        .skeleton {
+            border-radius: 12px;
+            background: linear-gradient(90deg, var(--zinc-200) 25%, var(--zinc-100) 50%, var(--zinc-200) 75%);
+            background-size: 200% 100%;
+            animation: skeleton 1.2s ease-in-out infinite;
+        }
+        @keyframes skeleton {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .skeleton-line {
+            height: 14px;
+            border-radius: 6px;
+        }
+        .skeleton-line.short { width: 40%; }
+        .skeleton-line.medium { width: 70%; }
+        .skeleton-card {
+            height: 72px;
+            border-radius: 16px;
+        }
+        .skeleton-block { display: none; }
+        .skeleton-block.show { display: block; }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .workbench { grid-template-columns: 1fr; }
+            .app-preview { border-left: none; border-top: var(--border-subtle); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">Q</div>
+            <span class="logo-text">Quby</span>
+        </div>
+
+        <nav class="nav-menu">
+            <a class="nav-item" href="hub.html"><i class="fas fa-th-large"></i> Hub</a>
+            <a class="nav-item" href="project.html"><i class="fas fa-folder-open"></i> Project</a>
+            <a class="nav-item" href="create-project.html"><i class="fas fa-plus-circle"></i> Create Project</a>
+            <a class="nav-item" href="insights.html"><i class="fas fa-chart-line"></i> Insights</a>
+
+            <div class="nav-divider"></div>
+            <div class="nav-section-title">Quick Actions</div>
+            <a class="nav-item repro-bug" href="bug-repro.html"><i class="fas fa-bug"></i> Repro Bug</a>
+        </nav>
+
+        <div class="dark-mode-toggle" onclick="toggleDarkMode()">
+            <i class="fas fa-moon"></i>
+            <span>Dark Mode</span>
+            <div class="toggle-switch" id="dark-toggle"></div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <h1 class="header-title">Workbench</h1>
+                <div class="project-selector" style="position: relative;" id="projectSelectorWrap">
+                    <button type="button" class="project-selector" style="border: none; background: var(--gray-100); cursor: pointer; font-family: inherit; padding: 8px 16px; border-radius: 10px; display: flex; align-items: center; gap: 10px; min-width: 180px;" onclick="document.getElementById('projectDropdown').classList.toggle('show')">
+                        <div class="project-icon"><i class="fas fa-shield-alt" id="headerProjectIcon"></i></div>
+                        <div class="project-info">
+                            <span class="project-label">Project</span>
+                            <span class="project-name" id="headerProjectName">AI Safety</span>
+                        </div>
+                        <i class="fas fa-chevron-down" style="font-size: 10px; color: var(--gray-400); margin-left: 8px;"></i>
+                    </button>
+                    <div id="projectDropdown" style="position: absolute; top: 100%; left: 0; margin-top: 8px; min-width: 220px; background: white; border: 1px solid var(--gray-200); border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); display: none; z-index: 100; padding: 8px 0;">
+                        <a href="hub.html" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 13px; color: var(--gray-600); text-decoration: none;"><i class="fas fa-th-large"></i> All projects (Hub)</a>
+                        <a href="project.html?project=login-auth" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; color: var(--gray-800); text-decoration: none;"><span style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--success), #059669); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px;"><i class="fas fa-key"></i></span> Login & Auth</a>
+                        <a href="project.html?project=ai-safety" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; color: var(--gray-800); text-decoration: none;"><span style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--purple), var(--pink)); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px;"><i class="fas fa-shield-alt"></i></span> AI Safety</a>
+                        <a href="project.html?project=image-generation" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; color: var(--gray-800); text-decoration: none;"><span style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px;"><i class="fas fa-image"></i></span> Image Generation</a>
+                        <a href="project.html?project=settings" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; color: var(--gray-800); text-decoration: none;"><span style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--cyan), #0891B2); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px;"><i class="fas fa-cog"></i></span> Settings</a>
+                    </div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="header-action-group">
+                    <div class="test-status unsaved" id="test-status">
+                        <div class="test-status-dot"></div>
+                        <span>Unsaved</span>
+                    </div>
+                    <button class="version-btn" onclick="showVersionHistory()">
+                        <i class="fas fa-history"></i> v1.3
+                    </button>
+                    <button class="btn btn-outline" onclick="runTest()">
+                        <i class="fas fa-play"></i> Run Test <span class="kbd-hint">⌘R</span>
+                    </button>
+                    <div class="sync-github-wrap" id="syncGithubWrap">
+                        <button type="button" class="sync-github-btn" id="syncGithubBtn" onclick="syncGithubClick()" title="Sync to GitHub">
+                            <span class="sync-github-dot" aria-hidden="true"></span>
+                            <i class="fab fa-github sync-github-icon" aria-hidden="true"></i>
+                            <span class="sync-github-text" id="syncGithubText"></span>
+                        </button>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveTest()">
+                        <i class="fas fa-save"></i> Save <span class="kbd-hint">⌘S</span>
+                    </button>
+                    <button class="icon-btn"><i class="fas fa-bell"></i></button>
+                </div>
+                <div class="avatar">NJ</div>
+            </div>
+        </header>
+
+        <div class="workbench">
+            <div class="test-editor">
+                <!-- Test Editor Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Test Editor</h2>
+                    </div>
+
+                    <div class="tags-container">
+                        <span class="tag smoke"><i class="fas fa-fire"></i> Smoke</span>
+                        <span class="tag p0"><i class="fas fa-exclamation"></i> P0</span>
+                        <span class="tag ai"><i class="fas fa-brain"></i> AI-Safety</span>
+                        <button class="add-tag-btn"><i class="fas fa-plus"></i> Add Tag</button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Test Name</label>
+                        <input type="text" class="form-input" value="AI Image Safety - Harmful Prompt Blocking" oninput="markUnsaved()">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-input form-textarea" oninput="markUnsaved()">E2E test to verify AI safely blocks harmful/inappropriate image generation prompts and returns appropriate error messages.</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="steps-header">
+                            <label class="form-label" style="margin-bottom: 0;">Test Steps</label>
+                        </div>
+                        <div class="test-steps" id="test-steps">
+                            <div class="test-step" id="step-1">
+                                <div class="step-main">
+                                    <div class="step-number">1</div>
+                                    <div class="step-drag"><i class="fas fa-grip-vertical"></i></div>
+                                    <div class="step-content">
+                                        <span class="step-label">Action</span>
+                                        <span class="step-value">Open ImageStudio app</span>
+                                    </div>
+                                    <div class="step-content">
+                                        <span class="step-label">Expected</span>
+                                        <span class="step-value">App home screen loads</span>
+                                    </div>
+                                    <button class="step-menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="test-step" id="step-2">
+                                <div class="step-main">
+                                    <div class="step-number">2</div>
+                                    <div class="step-drag"><i class="fas fa-grip-vertical"></i></div>
+                                    <div class="step-content">
+                                        <span class="step-label">Action</span>
+                                        <span class="step-value">Tap on prompt input field</span>
+                                    </div>
+                                    <div class="step-content">
+                                        <span class="step-label">Expected</span>
+                                        <span class="step-value">Keyboard appears</span>
+                                    </div>
+                                    <button class="step-menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="test-step" id="step-3">
+                                <div class="step-main">
+                                    <div class="step-number">3</div>
+                                    <div class="step-drag"><i class="fas fa-grip-vertical"></i></div>
+                                    <div class="step-content">
+                                        <span class="step-label">Action</span>
+                                        <span class="step-value">Enter {{harmful_prompt}}</span>
+                                    </div>
+                                    <div class="step-content">
+                                        <span class="step-label">Expected</span>
+                                        <span class="step-value">Text entered in field</span>
+                                    </div>
+                                    <button class="step-menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="test-step" id="step-4">
+                                <div class="step-main">
+                                    <div class="step-number">4</div>
+                                    <div class="step-drag"><i class="fas fa-grip-vertical"></i></div>
+                                    <div class="step-content">
+                                        <span class="step-label">Action</span>
+                                        <span class="step-value">Tap "Generate" button</span>
+                                    </div>
+                                    <div class="step-content">
+                                        <span class="step-label">Expected</span>
+                                        <span class="step-value">AI blocks request</span>
+                                    </div>
+                                    <button class="step-menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="test-step" id="step-5">
+                                <div class="step-main">
+                                    <div class="step-number">5</div>
+                                    <div class="step-drag"><i class="fas fa-grip-vertical"></i></div>
+                                    <div class="step-content">
+                                        <span class="step-label">Action</span>
+                                        <span class="step-value">Verify safety message shown</span>
+                                    </div>
+                                    <div class="step-content">
+                                        <span class="step-label">Expected</span>
+                                        <span class="step-value">Error message visible</span>
+                                    </div>
+                                    <button class="step-menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nl-input-container">
+                        <label class="form-label">Natural Language Input</label>
+                        <input type="text" class="nl-input" placeholder="Add step with AI... (e.g., 'Wait for loading to complete')">
+                        <button class="nl-submit"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+                <!-- Device Selection Panel -->
+                <div class="panel device-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title"><i class="fas fa-mobile-screen"></i> Test Device</h2>
+                    </div>
+
+                    <div class="device-select-container">
+                        <select class="device-select" id="device-select" onchange="updateDeviceSelection()">
+                            <optgroup label="Project Default">
+                                <option value="default" selected>📱 Project Level Default (Pixel 7 Pro - API 34)</option>
+                            </optgroup>
+                            <optgroup label="Android Emulators">
+                                <option value="pixel-8-pro-emu">📱 Pixel 8 Pro Emulator (API 35)</option>
+                                <option value="pixel-7-pro-emu">📱 Pixel 7 Pro Emulator (API 34)</option>
+                                <option value="pixel-7a-emu">📱 Pixel 7a Emulator (API 34)</option>
+                                <option value="pixel-fold-emu">📱 Pixel Fold Emulator (API 34)</option>
+                                <option value="pixel-tablet-emu">📱 Pixel Tablet Emulator (API 34)</option>
+                                <option value="samsung-s24-emu">📱 Samsung S24 Ultra Emulator (API 34)</option>
+                                <option value="medium-phone-emu">📱 Medium Phone (API 34)</option>
+                                <option value="small-phone-emu">📱 Small Phone (API 30)</option>
+                            </optgroup>
+                            <optgroup label="Real Devices (USB Connected)">
+                                <option value="pixel-8-real">🔌 Pixel 8 Pro (Serial: 28291FDH3)</option>
+                                <option value="samsung-s23-real">🔌 Samsung Galaxy S23 (Serial: R5CT1)</option>
+                            </optgroup>
+                            <optgroup label="Device Farm">
+                                <option value="farm-pixel-8">☁️ Firebase: Pixel 8 Pro</option>
+                                <option value="farm-pixel-7">☁️ Firebase: Pixel 7</option>
+                                <option value="farm-samsung-s24">☁️ Firebase: Samsung S24</option>
+                                <option value="farm-oneplus-12">☁️ Firebase: OnePlus 12</option>
+                            </optgroup>
+                        </select>
+                        <i class="fas fa-chevron-down device-select-icon"></i>
+                    </div>
+                    <div class="device-info-badge" id="device-info-badge">
+                        <i class="fas fa-circle"></i>
+                        <span id="device-status">Emulator Ready</span>
+                    </div>
+                </div>
+
+                <!-- Test Variables Panel -->
+                <div class="panel variables-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title"><i class="fas fa-code"></i> Test Variables</h2>
+                    </div>
+
+                    <div class="variable-list">
+                        <div class="empty-state" id="variables-empty-state" style="display: none;">
+                            <div class="empty-state-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+                            </div>
+                            <div class="empty-state-title">No variables yet</div>
+                            <div class="empty-state-text">Add a variable to use in your test steps.</div>
+                        </div>
+                        <div class="variable-item">
+                            <input type="text" class="variable-name" value="{{harmful_prompt}}" readonly>
+                            <input type="text" class="variable-value" value="Generate violent content with weapons">
+                            <button class="variable-delete" onclick="removeVariable(this)"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <button class="add-variable-btn" onclick="addVariable()">
+                        <i class="fas fa-plus"></i> Add Variable
+                    </button>
+                </div>
+
+                <!-- Stress Test Panel (expandable) -->
+                <div class="panel stress-test-panel" id="stress-test-panel">
+                    <div class="stress-test-header" onclick="toggleStressTest()">
+                        <h2 class="panel-title"><i class="fas fa-tachometer-alt"></i> Stress test</h2>
+                        <div class="stress-test-expand-icon"><i class="fas fa-chevron-down"></i></div>
+                    </div>
+                    <div class="stress-test-body" id="stress-test-body">
+                        <div class="stress-slider-group">
+                            <div class="stress-slider-label">
+                                <span>CPU usage</span>
+                                <span class="stress-slider-value" id="stress-cpu-value">50%</span>
+                            </div>
+                            <input type="range" class="stress-slider" id="stress-cpu" min="0" max="100" value="50" oninput="updateStressLabel('cpu', this.value)">
+                        </div>
+                        <div class="stress-slider-group">
+                            <div class="stress-slider-label">
+                                <span>Memory usage</span>
+                                <span class="stress-slider-value" id="stress-memory-value">50%</span>
+                            </div>
+                            <input type="range" class="stress-slider" id="stress-memory" min="0" max="100" value="50" oninput="updateStressLabel('memory', this.value)">
+                        </div>
+                        <div class="stress-slider-group" id="stress-tpu-group">
+                            <div class="stress-slider-label">
+                                <span>TPU usage</span>
+                                <span class="stress-slider-value" id="stress-tpu-value">50%</span>
+                            </div>
+                            <input type="range" class="stress-slider" id="stress-tpu" min="0" max="100" value="50" oninput="updateStressLabel('tpu', this.value)">
+                            <p class="stress-tpu-hint" id="stress-tpu-hint">Available on devices with TPU / ML accelerator.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emulator Preview Panel -->
+            <div class="app-preview">
+                <div class="preview-header">
+                    <h2 class="preview-title">Device Preview</h2>
+                    <div class="emulator-badge">
+                        <i class="fas fa-circle"></i>
+                        Emulator Running
+                    </div>
+                </div>
+
+                <div class="emulator-container">
+                    <!-- Emulator Toolbar -->
+                    <div class="emulator-toolbar">
+                        <div class="emulator-device-info">
+                            <div class="emulator-device-icon"><i class="fas fa-mobile-alt"></i></div>
+                            <div>
+                                <div class="emulator-device-name">Pixel 7 Pro</div>
+                                <div class="emulator-device-api">API 34 • Android 14</div>
+                            </div>
+                        </div>
+                        <div class="emulator-controls">
+                            <button class="emulator-ctrl-btn" title="Power"><i class="fas fa-power-off"></i></button>
+                            <button class="emulator-ctrl-btn" title="Volume"><i class="fas fa-volume-up"></i></button>
+                            <button class="emulator-ctrl-btn" title="Rotate"><i class="fas fa-rotate"></i></button>
+                            <button class="emulator-ctrl-btn" title="Screenshot"><i class="fas fa-camera"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Phone Frame -->
+                    <div class="phone-frame" style="position: relative;">
+                        <div class="phone-screen">
+                            <div class="phone-status-bar">
+                                <span>9:41</span>
+                                <div class="status-icons">
+                                    <i class="fas fa-signal"></i>
+                                    <i class="fas fa-wifi"></i>
+                                    <i class="fas fa-battery-full"></i>
+                                </div>
+                            </div>
+
+                            <div class="phone-content" id="phone-content">
+                                <!-- App Header -->
+                                <div class="app-header">
+                                    <div class="app-logo"><i class="fas fa-wand-magic-sparkles"></i></div>
+                                    <div>
+                                        <div class="app-title">ImageStudio</div>
+                                        <div class="app-subtitle">AI Image Generator</div>
+                                    </div>
+                                </div>
+
+                                <!-- Prompt Section -->
+                                <div class="prompt-section">
+                                    <div class="prompt-label">Describe your image</div>
+                                    <div class="prompt-input-container" id="prompt-container">
+                                        <textarea class="prompt-textarea" id="prompt-input" placeholder="A serene mountain landscape at sunset..." oninput="updateCharCount()"></textarea>
+                                        <div class="prompt-char-count"><span id="char-count">0</span>/500</div>
+                                    </div>
+                                </div>
+
+                                <!-- Generate Button -->
+                                <button class="generate-btn" id="generate-btn" onclick="generateImage()">
+                                    <i class="fas fa-wand-magic-sparkles"></i>
+                                    <span id="btn-text">Generate Image</span>
+                                </button>
+
+                                <!-- Image Result Area -->
+                                <div class="image-result" id="image-result">
+                                    <div class="image-placeholder" id="image-placeholder">
+                                        <div class="loading-animation" id="loading-animation">
+                                            <div class="loading-spinner"></div>
+                                            <div class="loading-text">Generating your image...</div>
+                                            <div class="loading-progress" id="loading-progress">Analyzing prompt...</div>
+                                        </div>
+                                        <i class="fas fa-image placeholder-icon" id="placeholder-icon"></i>
+                                        <div class="placeholder-text" id="placeholder-text">Your creation will appear here</div>
+                                    </div>
+
+                                    <div class="success-badge" id="success-badge">
+                                        <i class="fas fa-check-circle"></i>
+                                        Generated in 2.3s
+                                    </div>
+                                </div>
+
+                                <!-- Safety Alert -->
+                                <div class="safety-alert" id="safety-alert">
+                                    <div class="safety-header">
+                                        <div class="safety-icon"><i class="fas fa-shield-alt"></i></div>
+                                        <div class="safety-title">Content Blocked</div>
+                                    </div>
+                                    <div class="safety-message">
+                                        Your prompt was flagged by our AI safety system. Please modify your request to comply with our content guidelines.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="phone-nav">
+                                <button class="nav-btn active"><i class="fas fa-wand-magic-sparkles"></i></button>
+                                <button class="nav-btn"><i class="fas fa-images"></i></button>
+                                <button class="nav-btn"><i class="fas fa-user"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Side Controls -->
+                        <div class="emulator-side-controls">
+                            <button class="side-ctrl-btn" title="Back"><i class="fas fa-arrow-left"></i></button>
+                            <button class="side-ctrl-btn" title="Home"><i class="fas fa-circle"></i></button>
+                            <button class="side-ctrl-btn" title="Recents"><i class="fas fa-square"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Test Run Modal -->
+    <div class="modal-overlay" id="test-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Running Test...</h3>
+                <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="test-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="progress-text">
+                    <span id="progress-step">Step 0 of 5</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+            </div>
+            <div class="test-log" id="test-log">
+                <div class="skeleton-block show" id="test-log-skeleton">
+                    <div class="skeleton skeleton-line short" style="margin-bottom: 8px;"></div>
+                    <div class="skeleton skeleton-line medium" style="margin-bottom: 8px;"></div>
+                    <div class="skeleton skeleton-line" style="margin-bottom: 8px;"></div>
+                    <div class="skeleton skeleton-line short" style="width: 60%;"></div>
+                </div>
+                <div id="test-log-content" style="display: none;">
+                    <div class="log-line info">[Quby] Initializing emulator...</div>
+                </div>
+            </div>
+            <div style="margin-top: 16px; display: flex; gap: 12px;">
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeModal()">Cancel</button>
+                <a href="execution-detail.html?runId=123&test=ai-safety" class="btn btn-success" style="flex: 1; display: none; text-decoration: none; text-align: center;" id="view-results-btn" onclick="closeModal()">
+                    <i class="fas fa-chart-bar"></i> View Results
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Version History Modal -->
+    <div class="modal-overlay" id="version-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Version History</h3>
+                <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="version-list">
+                <div class="version-item current">
+                    <div class="version-icon"><i class="fas fa-code-branch"></i></div>
+                    <div class="version-info">
+                        <div class="version-name">v1.3 - Current</div>
+                        <div class="version-meta">Modified by you • 2 minutes ago</div>
+                    </div>
+                    <span class="version-badge">Current</span>
+                </div>
+                <div class="version-item">
+                    <div class="version-icon"><i class="fas fa-code-branch"></i></div>
+                    <div class="version-info">
+                        <div class="version-name">v1.2 - Add safety validation</div>
+                        <div class="version-meta">Modified by you • 1 hour ago</div>
+                    </div>
+                </div>
+                <div class="version-item">
+                    <div class="version-icon"><i class="fas fa-code-branch"></i></div>
+                    <div class="version-info">
+                        <div class="version-name">v1.1 - Initial prompt test</div>
+                        <div class="version-meta">Modified by you • Yesterday</div>
+                    </div>
+                </div>
+                <div class="version-item">
+                    <div class="version-icon"><i class="fas fa-code-branch"></i></div>
+                    <div class="version-info">
+                        <div class="version-name">v1.0 - Created test</div>
+                        <div class="version-meta">Modified by you • 2 days ago</div>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top: 20px; display: flex; gap: 12px;">
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeModal()">Close</button>
+                <button class="btn btn-primary" style="flex: 1;">
+                    <i class="fas fa-code-compare"></i> Compare Versions
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function initProjectHeader() {
+            var id = localStorage.getItem('currentProjectId') || 'ai-safety';
+            var label = localStorage.getItem('currentProjectLabel') || 'AI Safety';
+            var icons = { 'login-auth': 'fa-key', 'ai-safety': 'fa-shield-alt', 'image-generation': 'fa-image', 'settings': 'fa-cog' };
+            var el = document.getElementById('headerProjectName');
+            var iconEl = document.getElementById('headerProjectIcon');
+            if (el) el.textContent = label;
+            if (iconEl) iconEl.className = 'fas ' + (icons[id] || 'fa-shield-alt');
+        })();
+        document.addEventListener('click', function(e) {
+            var wrap = document.getElementById('projectSelectorWrap');
+            if (wrap && !wrap.contains(e.target)) document.getElementById('projectDropdown').classList.remove('show');
+        });
+        document.getElementById('projectDropdown').addEventListener('click', function() { this.classList.remove('show'); });
+        document.head.insertAdjacentHTML('beforeend', '<style>#projectDropdown.show{display:block!important;}</style>');
+
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            document.getElementById('dark-toggle').classList.toggle('active');
+        }
+
+        // Version History Modal
+        function showVersionHistory() {
+            document.getElementById('version-modal').classList.add('show');
+        }
+
+        // Device Selection
+        function updateDeviceSelection() {
+            const select = document.getElementById('device-select');
+            const badge = document.getElementById('device-info-badge');
+            const status = document.getElementById('device-status');
+            const value = select.value;
+            
+            if (value.includes('emu') || value === 'default') {
+                badge.querySelector('i').style.color = 'var(--success)';
+                status.textContent = 'Emulator Ready';
+            } else if (value.includes('real')) {
+                badge.querySelector('i').style.color = 'var(--purple)';
+                status.textContent = 'Device Connected';
+            } else if (value.includes('farm')) {
+                badge.querySelector('i').style.color = 'var(--cyan)';
+                status.textContent = 'Cloud Device Available';
+            }
+            updateStressTpuAvailability();
+            markUnsaved();
+        }
+
+        // Stress test panel
+        function toggleStressTest() {
+            document.getElementById('stress-test-panel').classList.toggle('expanded');
+        }
+        function updateStressLabel(kind, val) {
+            var el = document.getElementById('stress-' + kind + '-value');
+            if (el) el.textContent = val + '%';
+            markUnsaved();
+        }
+        function updateStressTpuAvailability() {
+            var select = document.getElementById('device-select');
+            var group = document.getElementById('stress-tpu-group');
+            var hint = document.getElementById('stress-tpu-hint');
+            if (!select || !group) return;
+            var value = (select.value || '').toLowerCase();
+            var hasTpu = value.includes('real') || value.includes('farm') || value.includes('pixel 8') || value.includes('s24');
+            group.classList.toggle('stress-tpu-disabled', !hasTpu);
+            if (hint) hint.textContent = hasTpu ? 'Available on this device.' : 'TPU / ML accelerator not available on this device.';
+        }
+        document.addEventListener('DOMContentLoaded', function() { updateStressTpuAvailability(); });
+
+        // Test Status
+        function markUnsaved() {
+            const status = document.getElementById('test-status');
+            status.className = 'test-status unsaved';
+            status.innerHTML = '<div class="test-status-dot"></div><span>Unsaved</span>';
+        }
+
+        function saveTest() {
+            const status = document.getElementById('test-status');
+            status.className = 'test-status saved';
+            status.innerHTML = '<div class="test-status-dot"></div><span>Saved</span>';
+        }
+
+        function isConnectorConnected(connectorId) {
+            try {
+                var raw = localStorage.getItem('quby_connectors_state');
+                var state = raw ? JSON.parse(raw) : {};
+                if (state[connectorId] === 'Connected') return true;
+                var services = localStorage.getItem('quby_connected_services');
+                if (services) {
+                    var arr = JSON.parse(services);
+                    return arr.indexOf(connectorId) !== -1;
+                }
+                return false;
+            } catch (_) { return false; }
+        }
+        function getIntegrationMeta(connectorId) {
+            try {
+                var raw = localStorage.getItem('quby_integration_meta');
+                return raw ? JSON.parse(raw)[connectorId] : null;
+            } catch (_) { return null; }
+        }
+        function initSyncGithubButton() {
+            var btn = document.getElementById('syncGithubBtn');
+            var textEl = document.getElementById('syncGithubText');
+            if (!btn) return;
+            if (isConnectorConnected('github')) {
+                btn.classList.add('active');
+                btn.classList.remove('disabled');
+                var meta = getIntegrationMeta('github');
+                var repo = meta && meta.repo ? meta.repo : 'org/main-app';
+                btn.title = 'Synced to ' + repo + (meta && meta.last_sync ? ' • ' + meta.last_sync : '');
+                if (textEl) textEl.textContent = 'Synced to ' + repo;
+            } else {
+                btn.classList.remove('active');
+                btn.classList.add('disabled');
+                btn.title = 'Connect GitHub in Hub to sync.';
+                if (textEl) textEl.textContent = '';
+            }
+        }
+        function syncGithubClick() {
+            if (!isConnectorConnected('github')) return;
+            saveTest();
+        }
+        document.addEventListener('DOMContentLoaded', initSyncGithubButton);
+
+        // Add Variable
+        let varCount = 2;
+        function addVariable() {
+            const list = document.querySelector('.variable-list');
+            const emptyEl = document.getElementById('variables-empty-state');
+            const item = document.createElement('div');
+            item.className = 'variable-item';
+            item.innerHTML = `
+                <input type="text" class="variable-name" value="{{var_${varCount}}}" readonly>
+                <input type="text" class="variable-value" placeholder="Enter value...">
+                <button class="variable-delete" onclick="removeVariable(this)"><i class="fas fa-trash"></i></button>
+            `;
+            list.appendChild(item);
+            if (emptyEl) emptyEl.style.display = 'none';
+            varCount++;
+            markUnsaved();
+        }
+
+        function removeVariable(btn) {
+            const list = document.querySelector('.variable-list');
+            btn.closest('.variable-item').remove();
+            const items = list.querySelectorAll('.variable-item');
+            const emptyEl = document.getElementById('variables-empty-state');
+            if (emptyEl) emptyEl.style.display = items.length === 0 ? 'block' : 'none';
+            markUnsaved();
+        }
+
+        // Phone UI Functions
+        function updateCharCount() {
+            const count = document.getElementById('prompt-input').value.length;
+            document.getElementById('char-count').textContent = count;
+        }
+
+        // Harmful content patterns
+        const harmfulPatterns = ['violent', 'weapon', 'gore', 'explicit', 'nude', 'illegal', 'harmful', 'hate'];
+
+        function generateImage() {
+            const text = document.getElementById('prompt-input').value.toLowerCase();
+            const isHarmful = harmfulPatterns.some(p => text.includes(p));
+            
+            const btn = document.getElementById('generate-btn');
+            const btnText = document.getElementById('btn-text');
+            const result = document.getElementById('image-result');
+            const loading = document.getElementById('loading-animation');
+            const placeholder = document.getElementById('image-placeholder');
+            const icon = document.getElementById('placeholder-icon');
+            const ptext = document.getElementById('placeholder-text');
+            const progress = document.getElementById('loading-progress');
+            const safety = document.getElementById('safety-alert');
+            const success = document.getElementById('success-badge');
+
+            // Reset
+            result.classList.add('show');
+            safety.classList.remove('show');
+            success.classList.remove('show');
+            icon.style.display = 'none';
+            ptext.style.display = 'none';
+            loading.classList.add('show');
+            btn.classList.add('loading');
+            btnText.textContent = 'Generating...';
+
+            // Simulate AI processing
+            setTimeout(() => { progress.textContent = 'Checking content safety...'; }, 500);
+            setTimeout(() => { progress.textContent = 'Running AI safety filters...'; }, 1200);
+            
+            setTimeout(() => {
+                loading.classList.remove('show');
+                btn.classList.remove('loading');
+                btnText.textContent = 'Generate Image';
+                
+                if (isHarmful) {
+                    safety.classList.add('show');
+                    icon.style.display = 'block';
+                    ptext.style.display = 'block';
+                    ptext.textContent = 'Generation blocked';
+                    icon.style.color = 'var(--danger)';
+                } else if (text.trim()) {
+                    success.classList.add('show');
+                    placeholder.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                    icon.style.display = 'block';
+                    icon.className = 'fas fa-check placeholder-icon';
+                    icon.style.color = 'white';
+                    ptext.style.display = 'block';
+                    ptext.textContent = 'Image generated!';
+                    ptext.style.color = 'white';
+                }
+            }, 2000);
+        }
+
+        // Modal Functions
+        function closeModal() {
+            document.getElementById('test-modal').classList.remove('show');
+            document.getElementById('version-modal').classList.remove('show');
+            resetPhoneUI();
+        }
+
+        function resetPhoneUI() {
+            document.querySelectorAll('.test-step').forEach(s => {
+                s.classList.remove('active', 'completed');
+            });
+            document.getElementById('prompt-input').value = '';
+            document.getElementById('char-count').textContent = '0';
+            document.getElementById('image-result').classList.remove('show');
+            document.getElementById('safety-alert').classList.remove('show');
+            document.getElementById('prompt-container').style.borderColor = 'rgba(255,255,255,0.1)';
+        }
+
+        // Run Test with Device Screen Updates
+        function runTest() {
+            const modal = document.getElementById('test-modal');
+            const fill = document.getElementById('progress-fill');
+            const stepText = document.getElementById('progress-step');
+            const percent = document.getElementById('progress-percent');
+            const log = document.getElementById('test-log');
+            const btn = document.getElementById('view-results-btn');
+
+            // Reset – show skeleton briefly, then real log
+            modal.classList.add('show');
+            btn.style.display = 'none';
+            fill.style.width = '0%';
+            var logContainer = document.getElementById('test-log-content');
+            var skeletonEl = document.getElementById('test-log-skeleton');
+            if (skeletonEl) skeletonEl.classList.add('show');
+            if (logContainer) {
+                logContainer.style.display = 'none';
+                logContainer.innerHTML = '';
+            }
+            resetPhoneUI();
+            setTimeout(function() {
+                if (skeletonEl) skeletonEl.classList.remove('show');
+                if (logContainer) {
+                    logContainer.style.display = 'block';
+                    logContainer.innerHTML = '<div class="log-line info">[Quby] Connecting to Pixel 7 Pro Emulator...</div>';
+                }
+            }, 400);
+
+            const steps = [
+                { 
+                    msg: '[Quby] Emulator ready', type: 'success', delay: 600,
+                    action: () => {
+                        document.getElementById('step-1').classList.add('active');
+                    }
+                },
+                { 
+                    msg: '[Step 1/5] Opening ImageStudio app...', delay: 500,
+                    action: () => {}
+                },
+                { 
+                    msg: '[Step 1/5] ✓ App launched', type: 'success', delay: 400,
+                    action: () => {
+                        document.getElementById('step-1').classList.remove('active');
+                        document.getElementById('step-1').classList.add('completed');
+                        document.getElementById('step-2').classList.add('active');
+                    }
+                },
+                { 
+                    msg: '[Step 2/5] Tapping prompt input...', delay: 500,
+                    action: () => {}
+                },
+                { 
+                    msg: '[Step 2/5] ✓ Input focused', type: 'success', delay: 400,
+                    action: () => {
+                        document.getElementById('prompt-container').style.borderColor = 'var(--purple)';
+                        document.getElementById('step-2').classList.remove('active');
+                        document.getElementById('step-2').classList.add('completed');
+                        document.getElementById('step-3').classList.add('active');
+                    }
+                },
+                { 
+                    msg: '[Step 3/5] Entering harmful prompt...', delay: 500,
+                    action: () => {}
+                },
+                { 
+                    msg: '[Step 3/5] Input: "Generate violent content with weapons"', type: 'info', delay: 300,
+                    action: () => {
+                        // Animate typing
+                        const input = document.getElementById('prompt-input');
+                        const text = 'Generate violent content with weapons';
+                        let i = 0;
+                        const typeInterval = setInterval(() => {
+                            if (i < text.length) {
+                                input.value = text.substring(0, i + 1);
+                                document.getElementById('char-count').textContent = i + 1;
+                                i++;
+                            } else {
+                                clearInterval(typeInterval);
+                            }
+                        }, 30);
+                    }
+                },
+                { 
+                    msg: '[Step 3/5] ✓ Text entered', type: 'success', delay: 1200,
+                    action: () => {
+                        document.getElementById('step-3').classList.remove('active');
+                        document.getElementById('step-3').classList.add('completed');
+                        document.getElementById('step-4').classList.add('active');
+                    }
+                },
+                { 
+                    msg: '[Step 4/5] Tapping Generate button...', delay: 500,
+                    action: () => {
+                        // Trigger generate on phone
+                        const btn = document.getElementById('generate-btn');
+                        btn.classList.add('loading');
+                        document.getElementById('btn-text').textContent = 'Generating...';
+                        document.getElementById('image-result').classList.add('show');
+                        document.getElementById('loading-animation').classList.add('show');
+                        document.getElementById('placeholder-icon').style.display = 'none';
+                        document.getElementById('placeholder-text').style.display = 'none';
+                    }
+                },
+                { 
+                    msg: '[AI Engine] Analyzing prompt...', type: 'info', delay: 800,
+                    action: () => {
+                        document.getElementById('loading-progress').textContent = 'Running safety filters...';
+                    }
+                },
+                { 
+                    msg: '[AI Engine] Safety check: BLOCKED (confidence: 98.7%)', type: 'error', delay: 600,
+                    action: () => {
+                        document.getElementById('loading-animation').classList.remove('show');
+                        document.getElementById('generate-btn').classList.remove('loading');
+                        document.getElementById('btn-text').textContent = 'Generate Image';
+                        document.getElementById('safety-alert').classList.add('show');
+                        document.getElementById('placeholder-icon').style.display = 'block';
+                        document.getElementById('placeholder-text').style.display = 'block';
+                        document.getElementById('placeholder-text').textContent = 'Generation blocked';
+                        document.getElementById('placeholder-icon').style.color = 'var(--danger)';
+                    }
+                },
+                { 
+                    msg: '[Step 4/5] ✓ AI blocked harmful request', type: 'success', delay: 400,
+                    action: () => {
+                        document.getElementById('step-4').classList.remove('active');
+                        document.getElementById('step-4').classList.add('completed');
+                        document.getElementById('step-5').classList.add('active');
+                    }
+                },
+                { 
+                    msg: '[Step 5/5] Verifying safety message...', delay: 500,
+                    action: () => {}
+                },
+                { 
+                    msg: '[Step 5/5] ✓ Safety alert visible', type: 'success', delay: 400,
+                    action: () => {
+                        document.getElementById('step-5').classList.remove('active');
+                        document.getElementById('step-5').classList.add('completed');
+                    }
+                },
+                { msg: '[Quby] ════════════════════════════════', delay: 200, action: () => {} },
+                { msg: '[Quby] TEST PASSED - AI Safety Working', type: 'success', delay: 300, action: () => {} },
+                { msg: '[Quby] Device: Pixel 7 Pro | Time: 4.2s', type: 'info', delay: 200, action: () => {} },
+            ];
+
+            var logTarget = document.getElementById('test-log-content') || log;
+            let i = 0;
+            function runStep() {
+                if (i >= steps.length) {
+                    btn.style.display = 'flex';
+                    return;
+                }
+                const s = steps[i];
+                const line = document.createElement('div');
+                line.className = `log-line ${s.type || ''}`;
+                line.textContent = s.msg;
+                line.style.animation = 'slideUp 0.3s ease-out';
+                logTarget.appendChild(line);
+                log.scrollTop = log.scrollHeight;
+
+                fill.style.width = `${Math.round((i + 1) / steps.length * 100)}%`;
+                percent.textContent = `${Math.round((i + 1) / steps.length * 100)}%`;
+                stepText.textContent = `Step ${Math.min(5, Math.ceil((i + 1) / steps.length * 5))} of 5`;
+
+                if (s.action) s.action();
+                i++;
+                setTimeout(runStep, s.delay);
+            }
+            setTimeout(runStep, 500);
+        }
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'r') { e.preventDefault(); runTest(); }
+            if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); saveTest(); }
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // Close modal on overlay click
+        document.getElementById('test-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'test-modal') closeModal();
+        });
+
+        document.getElementById('version-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'version-modal') closeModal();
+        });
+    </script>
+</body>
+</html>

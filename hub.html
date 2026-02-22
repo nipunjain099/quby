@@ -1,0 +1,2458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quby - Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="demo-state.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #3B82F6;
+            --primary-dark: #2563EB;
+            --primary-light: #60A5FA;
+            --success: #10B981;
+            --success-light: #34D399;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --purple: #8B5CF6;
+            --pink: #EC4899;
+            --cyan: #06B6D4;
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB;
+            --gray-400: #9CA3AF;
+            --gray-500: #6B7280;
+            --gray-600: #4B5563;
+            --gray-700: #374151;
+            --gray-800: #1F2937;
+            --gray-900: #111827;
+            --sidebar-width: 240px;
+        }
+
+        /* Dark Mode Variables */
+        body.dark-mode {
+            --gray-50: #111827;
+            --gray-100: #1F2937;
+            --gray-200: #374151;
+            --gray-300: #4B5563;
+            --gray-400: #6B7280;
+            --gray-500: #9CA3AF;
+            --gray-600: #D1D5DB;
+            --gray-700: #E5E7EB;
+            --gray-800: #F3F4F6;
+            --gray-900: #F9FAFB;
+        }
+
+        body.dark-mode {
+            background-color: #0F172A;
+        }
+
+        body.dark-mode .sidebar,
+        body.dark-mode .header,
+        body.dark-mode .card,
+        body.dark-mode .stat-card,
+        body.dark-mode .quick-action-card {
+            background: #1E293B;
+        }
+
+        body.dark-mode .quick-action-card:hover {
+            background: #2D3B4F;
+        }
+
+        body.dark-mode .search-input {
+            background: #374151;
+            border-color: #4B5563;
+            color: #F3F4F6;
+        }
+
+        body.dark-mode .notification-dropdown,
+        body.dark-mode .search-dropdown {
+            background: #1E293B;
+            border-color: #374151;
+        }
+
+        body.dark-mode .notification-item:hover,
+        body.dark-mode .search-result-item:hover {
+            background: #374151;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-800);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            width: 72px;
+        }
+
+        .sidebar.collapsed .logo-text,
+        .sidebar.collapsed .nav-item span,
+        .sidebar.collapsed .nav-section-title,
+        .sidebar.collapsed .dark-mode-toggle span,
+        .sidebar.collapsed .toggle-switch {
+            display: none;
+        }
+
+        .sidebar.collapsed .nav-item {
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .sidebar.collapsed .logo {
+            justify-content: center;
+            padding: 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px;
+            margin-bottom: 32px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            top: 28px;
+            right: -12px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--gray-500);
+            font-size: 10px;
+            transition: all 0.2s ease;
+            z-index: 101;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .sidebar.collapsed .sidebar-toggle i {
+            transform: rotate(180deg);
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: var(--gray-600);
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover { background: var(--gray-100); color: var(--gray-800); }
+        .nav-item.active { background: var(--primary); color: white; }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-divider { height: 1px; background: var(--gray-200); margin: 16px 0; }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-400);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0 16px;
+            margin-bottom: 8px;
+        }
+
+        .nav-item.repro-bug {
+            background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .nav-submenu {
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+            margin-left: 32px;
+            margin-top: 4px;
+        }
+
+        .nav-submenu.show {
+            display: flex;
+        }
+
+        .nav-submenu-item {
+            padding: 8px 16px;
+            border-radius: 8px;
+            color: var(--gray-500);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-submenu-item:hover {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .nav-item-expandable {
+            justify-content: space-between;
+        }
+
+        .nav-item-expandable .nav-expand-icon {
+            font-size: 10px;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-item-expandable.expanded .nav-expand-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Dark Mode Toggle in Sidebar */
+        .dark-mode-toggle {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: var(--gray-600);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: auto;
+        }
+
+        .dark-mode-toggle:hover {
+            background: var(--gray-100);
+        }
+
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: var(--gray-300);
+            border-radius: 12px;
+            position: relative;
+            transition: all 0.3s ease;
+            margin-left: auto;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--primary);
+        }
+
+        .toggle-switch.active::after {
+            left: 23px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+
+        .sidebar.collapsed + .main-content {
+            margin-left: 72px;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 12px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            transition: all 0.3s ease;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        /* Project selector (tab/dropdown at top) */
+        .project-selector-wrap {
+            position: relative;
+        }
+        .project-selector-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            background: var(--gray-100);
+            border: 1px solid var(--gray-200);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray-800);
+            cursor: pointer;
+            min-width: 180px;
+        }
+        .project-selector-btn:hover {
+            background: var(--gray-200);
+        }
+        .project-selector-btn i.fa-apple-alt, .project-selector-btn .app-name { color: var(--gray-600); font-size: 12px; }
+        .project-selector-btn .current-project { font-weight: 600; }
+        .project-selector-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            min-width: 220px;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            z-index: 100;
+            display: none;
+            overflow: hidden;
+        }
+        .project-selector-dropdown.show { display: block; }
+        .project-selector-dropdown .selector-label {
+            padding: 10px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-400);
+            text-transform: uppercase;
+        }
+        .project-selector-dropdown .selector-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--gray-800);
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+        .project-selector-dropdown .selector-option:hover { background: var(--gray-50); }
+        .project-selector-dropdown .selector-option.active { background: #EFF6FF; color: var(--primary); font-weight: 600; }
+        .project-selector-dropdown .selector-option .option-icon {
+            width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: white; flex-shrink: 0;
+        }
+
+        /* Search */
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            width: 320px;
+            padding: 10px 16px 10px 40px;
+            border: 1px solid var(--gray-200);
+            border-radius: 10px;
+            font-size: 14px;
+            background: var(--gray-50);
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+        }
+
+        .search-shortcut {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 2px 6px;
+            background: var(--gray-200);
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--gray-500);
+            font-family: monospace;
+        }
+
+        .search-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 100%;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: none;
+            overflow: hidden;
+        }
+
+        .search-dropdown.show {
+            display: block;
+        }
+
+        .search-section-title {
+            padding: 12px 16px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-400);
+            text-transform: uppercase;
+        }
+
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .search-result-item:hover {
+            background: var(--gray-50);
+        }
+
+        .search-result-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .search-result-icon.test { background: #DBEAFE; color: var(--primary); }
+        .search-result-icon.project { background: #E0E7FF; color: var(--purple); }
+        .search-result-icon.device { background: #D1FAE5; color: var(--success); }
+
+        .search-result-info { flex: 1; }
+        .search-result-name { font-size: 13px; font-weight: 500; color: var(--gray-800); }
+        .search-result-meta { font-size: 11px; color: var(--gray-500); }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: none;
+            background: var(--gray-100);
+            color: var(--gray-600);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .icon-btn:hover { background: var(--gray-200); }
+
+        .notification-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        /* Notification Dropdown */
+        .notification-container {
+            position: relative;
+        }
+
+        .notification-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 360px;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: none;
+            z-index: 100;
+        }
+
+        .notification-dropdown.show {
+            display: block;
+        }
+
+        .notification-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .notification-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .notification-mark-read {
+            font-size: 12px;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .notification-list {
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            display: flex;
+            gap: 12px;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--gray-100);
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .notification-item:hover {
+            background: var(--gray-50);
+        }
+
+        .notification-item.unread {
+            background: #EFF6FF;
+        }
+
+        .notification-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .notification-icon.success { background: #D1FAE5; color: var(--success); }
+        .notification-icon.error { background: #FEE2E2; color: var(--danger); }
+        .notification-icon.warning { background: #FEF3C7; color: var(--warning); }
+        .notification-icon.info { background: #DBEAFE; color: var(--primary); }
+
+        .notification-content { flex: 1; }
+        .notification-text { font-size: 13px; color: var(--gray-700); line-height: 1.4; }
+        .notification-time { font-size: 11px; color: var(--gray-400); margin-top: 4px; }
+
+        .notification-footer {
+            padding: 12px 16px;
+            text-align: center;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .notification-footer a {
+            font-size: 13px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Page Content */
+        .page-content {
+            padding: 28px 32px;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            margin-bottom: 28px;
+        }
+
+        .welcome-greeting {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 6px;
+        }
+
+        .welcome-subtitle {
+            font-size: 15px;
+            color: var(--gray-500);
+        }
+
+        /* Stats Row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            border: 1px solid var(--gray-200);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary-light);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .stat-icon.blue { background: #DBEAFE; color: var(--primary); }
+        .stat-icon.green { background: #D1FAE5; color: var(--success); }
+        .stat-icon.red { background: #FEE2E2; color: var(--danger); }
+        .stat-icon.purple { background: #E0E7FF; color: var(--purple); }
+
+        .stat-info { flex: 1; }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--gray-800);
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 13px;
+            color: var(--gray-500);
+            margin-top: 4px;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .stat-trend.up { background: #D1FAE5; color: var(--success); }
+        .stat-trend.down { background: #FEE2E2; color: var(--danger); }
+
+        /* Section Title */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .section-link {
+            font-size: 13px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .section-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .quick-action-card {
+            background: white;
+            border-radius: 14px;
+            border: 1px solid var(--gray-200);
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-action-card:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.1);
+        }
+
+        .quick-action-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+        }
+
+        .quick-action-icon.blue { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); }
+        .quick-action-icon.green { background: linear-gradient(135deg, var(--success) 0%, #059669 100%); }
+        .quick-action-icon.teal { background: linear-gradient(135deg, var(--cyan) 0%, #0891B2 100%); }
+        .quick-action-icon.purple { background: linear-gradient(135deg, var(--purple) 0%, #7C3AED 100%); }
+
+        .quick-action-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        /* Main Grid – Recent Test Runs full width */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            border: 1px solid var(--gray-200);
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .card-action {
+            font-size: 12px;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* Recent Test Runs Table */
+        .test-runs-table {
+            width: 100%;
+        }
+
+        .test-run-row {
+            display: grid;
+            grid-template-columns: 1fr 120px 100px 100px 80px;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--gray-100);
+            align-items: center;
+        }
+
+        .test-run-row:last-child {
+            border-bottom: none;
+        }
+
+        .test-run-row.header {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-400);
+            text-transform: uppercase;
+            padding-bottom: 8px;
+        }
+
+        .test-run-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .test-run-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .test-run-icon.passed { background: #D1FAE5; color: var(--success); }
+        .test-run-icon.failed { background: #FEE2E2; color: var(--danger); }
+        .test-run-icon.running { background: #DBEAFE; color: var(--primary); }
+
+        .test-run-details { }
+        .test-run-name { font-size: 13px; font-weight: 500; color: var(--gray-800); }
+        .test-run-project { font-size: 11px; color: var(--gray-500); }
+
+        .test-run-device {
+            font-size: 12px;
+            color: var(--gray-600);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .test-run-duration {
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+
+        .test-run-time {
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-badge.passed { background: #D1FAE5; color: var(--success); }
+        .status-badge.failed { background: #FEE2E2; color: var(--danger); }
+        .status-badge.running { background: #DBEAFE; color: var(--primary); }
+
+        /* Device Status */
+        .device-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .device-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--gray-50);
+            border-radius: 10px;
+        }
+
+        .device-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .device-icon.emulator { background: #DBEAFE; color: var(--primary); }
+        .device-icon.physical { background: #E0E7FF; color: var(--purple); }
+        .device-icon.cloud { background: #D1FAE5; color: var(--success); }
+
+        .device-info { flex: 1; }
+        .device-name { font-size: 13px; font-weight: 500; color: var(--gray-800); }
+        .device-meta { font-size: 11px; color: var(--gray-500); }
+
+        .device-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .device-status.online { color: var(--success); }
+        .device-status.offline { color: var(--gray-400); }
+        .device-status.busy { color: var(--warning); }
+
+        .device-status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* All Projects grid (main showcase on hub) */
+        .projects-showcase {
+            margin-bottom: 28px;
+        }
+        .projects-showcase .section-title { margin-bottom: 4px; }
+        .projects-showcase .section-subtitle { font-size: 14px; color: var(--gray-500); margin-bottom: 16px; }
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        .project-card {
+            background: white;
+            border-radius: 14px;
+            border: 1px solid var(--gray-200);
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .project-card:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.1);
+        }
+        .project-card .project-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            margin-bottom: 14px;
+        }
+        .project-card .project-name { font-size: 16px; font-weight: 600; color: var(--gray-800); margin-bottom: 4px; }
+        .project-card .project-meta { font-size: 13px; color: var(--gray-500); }
+        .project-card .project-stats { margin-top: 12px; display: flex; gap: 12px; font-size: 12px; font-weight: 500; }
+        .project-card .project-stat.pass { color: var(--success); }
+        .project-card .project-stat.fail { color: var(--danger); }
+
+        /* Bottom Grid (2 cols after removing Scheduled Tests) */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        /* Project list (legacy, used in dropdown) */
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .project-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--gray-50);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .project-item:hover {
+            background: var(--gray-100);
+        }
+
+        .project-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: white;
+        }
+
+        .project-info { flex: 1; }
+        .project-name { font-size: 13px; font-weight: 500; color: var(--gray-800); }
+        .project-meta { font-size: 11px; color: var(--gray-500); }
+
+        .project-stats {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .project-stat {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .project-stat.pass { color: var(--success); }
+        .project-stat.fail { color: var(--danger); }
+
+        /* AI Insights */
+        .insight-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .insight-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background: linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 100%);
+            border-radius: 10px;
+            border: 1px solid var(--purple);
+        }
+
+        .insight-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: var(--purple);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .insight-content { flex: 1; }
+        .insight-title { font-size: 13px; font-weight: 600; color: var(--gray-800); margin-bottom: 4px; }
+        .insight-text { font-size: 12px; color: var(--gray-600); line-height: 1.4; }
+
+        .insight-action {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--purple);
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* Health Gauge */
+        .health-gauge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding-top: 8px;
+        }
+
+        .gauge-container {
+            position: relative;
+            width: 160px;
+            height: 90px;
+        }
+
+        .gauge-bg {
+            width: 160px;
+            height: 80px;
+            border-radius: 80px 80px 0 0;
+            background: var(--gray-100);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gauge-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 160px;
+            height: 80px;
+            border-radius: 80px 80px 0 0;
+            background: conic-gradient(
+                from 180deg,
+                var(--success) 0deg,
+                var(--success-light) 176.4deg,
+                var(--gray-200) 176.4deg,
+                var(--gray-200) 180deg
+            );
+            transform-origin: bottom center;
+        }
+
+        .gauge-inner {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 60px;
+            border-radius: 60px 60px 0 0;
+            background: white;
+        }
+
+        body.dark-mode .gauge-inner {
+            background: #1E293B;
+        }
+
+        .gauge-needle {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 3px;
+            height: 50px;
+            background: var(--gray-700);
+            border-radius: 2px;
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(-90deg);
+            transition: transform 1s ease-out;
+        }
+
+        .gauge-center {
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 10px;
+            background: var(--gray-700);
+            border-radius: 50%;
+        }
+
+        .health-stats {
+            text-align: center;
+        }
+
+        .health-percentage {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .health-label {
+            font-size: 13px;
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        /* Connectors & Integrations Marketplace */
+        .connectors-section {
+            margin-bottom: 32px;
+        }
+        .connectors-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .connectors-tab {
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gray-600);
+            background: var(--gray-100);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .connectors-tab:hover {
+            background: var(--gray-200);
+            color: var(--gray-800);
+        }
+        .connectors-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary-dark);
+        }
+        .connectors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .connector-card {
+            background: white;
+            border-radius: 14px;
+            border: 1px solid var(--gray-200);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: all 0.2s ease;
+        }
+        .connector-card:hover {
+            border-color: var(--primary-light);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.08);
+        }
+        body.dark-mode .connector-card {
+            background: #1E293B;
+            border-color: #374151;
+        }
+        body.dark-mode .connector-card:hover {
+            border-color: var(--primary-light);
+        }
+        .connector-card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .connector-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+            flex-shrink: 0;
+        }
+        .connector-info { flex: 1; min-width: 0; }
+        .connector-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 4px;
+        }
+        body.dark-mode .connector-name { color: var(--gray-100); }
+        .connector-category {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-400);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .connector-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .connector-status-badge.connected {
+            background: #D1FAE5;
+            color: var(--success);
+        }
+        .connector-status-badge.not-connected {
+            background: var(--gray-100);
+            color: var(--gray-500);
+        }
+        body.dark-mode .connector-status-badge.connected {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-light);
+        }
+        body.dark-mode .connector-status-badge.not-connected {
+            background: #374151;
+            color: var(--gray-400);
+        }
+        .connector-card-actions {
+            margin-top: auto;
+        }
+        .connector-btn {
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--gray-200);
+            background: white;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .connector-btn:hover {
+            background: var(--gray-50);
+            border-color: var(--gray-300);
+        }
+        .connector-btn.primary {
+            background: var(--primary);
+            border-color: var(--primary-dark);
+            color: white;
+        }
+        .connector-btn.primary:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        body.dark-mode .connector-btn {
+            background: #374151;
+            border-color: #4B5563;
+            color: var(--gray-200);
+        }
+        body.dark-mode .connector-btn.primary {
+            background: var(--primary);
+            border-color: var(--primary-dark);
+            color: white;
+        }
+
+        /* Connector Modal */
+        .connector-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+        }
+        .connector-modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .connector-modal {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid var(--gray-200);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 440px;
+            max-height: 90vh;
+            overflow: hidden;
+            transform: scale(0.95);
+            transition: transform 0.25s ease;
+        }
+        .connector-modal-overlay.show .connector-modal {
+            transform: scale(1);
+        }
+        body.dark-mode .connector-modal {
+            background: #1E293B;
+            border-color: #374151;
+        }
+        .connector-modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        body.dark-mode .connector-modal-header { border-color: #374151; }
+        .connector-modal-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+        }
+        .connector-modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        body.dark-mode .connector-modal-title { color: var(--gray-100); }
+        .connector-modal-body {
+            padding: 24px;
+        }
+        .connector-modal-body .form-group {
+            margin-bottom: 16px;
+        }
+        .connector-modal-body .form-group:last-child {
+            margin-bottom: 0;
+        }
+        .connector-modal-body label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gray-700);
+            margin-bottom: 8px;
+        }
+        body.dark-mode .connector-modal-body label { color: var(--gray-300); }
+        .connector-modal-body input,
+        .connector-modal-body select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--gray-200);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            background: var(--gray-50);
+            color: var(--gray-800);
+        }
+        .connector-modal-body input:focus,
+        .connector-modal-body select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+        }
+        body.dark-mode .connector-modal-body input,
+        body.dark-mode .connector-modal-body select {
+            background: #374151;
+            border-color: #4B5563;
+            color: var(--gray-100);
+        }
+        .connector-modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        body.dark-mode .connector-modal-footer { border-color: #374151; }
+        .connector-modal-footer .btn-secondary {
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            background: var(--gray-100);
+            border: 1px solid var(--gray-200);
+            color: var(--gray-700);
+            cursor: pointer;
+        }
+        .connector-modal-footer .btn-primary {
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            background: var(--primary);
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+        .connector-modal-loading {
+            padding: 48px 24px;
+            text-align: center;
+        }
+        .connector-modal-loading .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--gray-200);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: connector-spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+        body.dark-mode .connector-modal-loading .spinner {
+            border-color: #4B5563;
+            border-top-color: var(--primary-light);
+        }
+        .connector-modal-loading .loading-text {
+            font-size: 14px;
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+        @keyframes connector-spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            .projects-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .connectors-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+            .search-container {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 72px;
+            }
+
+            .sidebar .logo-text,
+            .sidebar .nav-item span,
+            .sidebar .nav-section-title,
+            .sidebar .dark-mode-toggle span,
+            .sidebar .toggle-switch {
+                display: none;
+            }
+
+            .sidebar .nav-item {
+                justify-content: center;
+                padding: 12px;
+            }
+
+            .sidebar .logo {
+                justify-content: center;
+                padding: 0;
+            }
+
+            .main-content {
+                margin-left: 72px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card, .quick-action-card, .card {
+            animation: fadeInUp 0.4s ease forwards;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.05s; }
+        .stat-card:nth-child(2) { animation-delay: 0.1s; }
+        .stat-card:nth-child(3) { animation-delay: 0.15s; }
+        .stat-card:nth-child(4) { animation-delay: 0.2s; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-chevron-left"></i>
+        </div>
+        <div class="logo">
+            <div class="logo-icon">Q</div>
+            <span class="logo-text">Quby</span>
+        </div>
+
+        <nav class="nav-menu">
+            <a class="nav-item active" href="hub.html">
+                <i class="fas fa-th-large"></i>
+                <span>Hub</span>
+            </a>
+            <a class="nav-item" href="project.html">
+                <i class="fas fa-folder-open"></i>
+                <span>Project</span>
+            </a>
+            <a class="nav-item" href="create-project.html">
+                <i class="fas fa-plus-circle"></i>
+                <span>Create Project</span>
+            </a>
+            <a class="nav-item" href="insights.html">
+                <i class="fas fa-chart-line"></i>
+                <span>Insights</span>
+            </a>
+
+            <div class="nav-divider"></div>
+            <div class="nav-section-title">Quick Actions</div>
+            <a class="nav-item repro-bug" href="bug-repro.html">
+                <i class="fas fa-bug"></i>
+                <span>Repro Bug</span>
+            </a>
+        </nav>
+
+        <div class="dark-mode-toggle" onclick="toggleDarkMode()">
+            <i class="fas fa-moon"></i>
+            <span>Dark Mode</span>
+            <div class="toggle-switch" id="dark-toggle"></div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <h1 class="header-title">QA Hub</h1>
+                <div class="project-selector-wrap">
+                    <button type="button" class="project-selector-btn" id="projectSelectorBtn" onclick="toggleProjectDropdown()">
+                        <i class="fas fa-mobile-alt"></i>
+                        <div>
+                            <div class="app-name">ImageStudio</div>
+                            <div class="current-project" id="currentProjectLabel">All projects</div>
+                        </div>
+                        <i class="fas fa-chevron-down" style="margin-left: auto; font-size: 10px; color: var(--gray-400);"></i>
+                    </button>
+                    <div class="project-selector-dropdown" id="projectSelectorDropdown">
+                        <div class="selector-label">Current project</div>
+                        <button type="button" class="selector-option active" data-project="" onclick="selectProject('', 'All projects')">
+                            <span class="option-icon" style="background: var(--gray-400);"><i class="fas fa-th-large"></i></span>
+                            All projects
+                        </button>
+                        <button type="button" class="selector-option" data-project="login-auth" onclick="selectProject('login-auth', 'Login & Auth')">
+                            <span class="option-icon" style="background: linear-gradient(135deg, var(--success), #059669);"><i class="fas fa-key"></i></span>
+                            Login & Auth
+                        </button>
+                        <button type="button" class="selector-option" data-project="ai-safety" onclick="selectProject('ai-safety', 'AI Safety')">
+                            <span class="option-icon" style="background: linear-gradient(135deg, var(--purple), var(--pink));"><i class="fas fa-shield-alt"></i></span>
+                            AI Safety
+                        </button>
+                        <button type="button" class="selector-option" data-project="image-generation" onclick="selectProject('image-generation', 'Image Generation')">
+                            <span class="option-icon" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark));"><i class="fas fa-image"></i></span>
+                            Image Generation
+                        </button>
+                        <button type="button" class="selector-option" data-project="settings" onclick="selectProject('settings', 'Settings')">
+                            <span class="option-icon" style="background: linear-gradient(135deg, var(--cyan), #0891B2);"><i class="fas fa-cog"></i></span>
+                            Settings
+                        </button>
+                    </div>
+                </div>
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-input" placeholder="Search tests, projects, devices..." id="search-input" onfocus="showSearch()" onblur="hideSearch()" oninput="filterSearch()">
+                    <span class="search-shortcut">⌘K</span>
+                    <div class="search-dropdown" id="search-dropdown">
+                        <div class="search-section-title">Recent Tests</div>
+                        <div class="search-result-item" onclick="location.href='index.html'">
+                            <div class="search-result-icon test"><i class="fas fa-flask"></i></div>
+                            <div class="search-result-info">
+                                <div class="search-result-name">AI Safety - Harmful Prompt Blocking</div>
+                                <div class="search-result-meta">AI Safety • Last run 2h ago</div>
+                            </div>
+                        </div>
+                        <div class="search-result-item">
+                            <div class="search-result-icon test"><i class="fas fa-flask"></i></div>
+                            <div class="search-result-info">
+                                <div class="search-result-name">Login Flow E2E</div>
+                                <div class="search-result-meta">Login & Auth • Last run 5h ago</div>
+                            </div>
+                        </div>
+                        <div class="search-section-title">Projects</div>
+                        <div class="search-result-item">
+                            <div class="search-result-icon project"><i class="fas fa-folder"></i></div>
+                            <div class="search-result-info">
+                                <div class="search-result-name">AI Safety</div>
+                                <div class="search-result-meta">12 tests • 94% pass rate</div>
+                            </div>
+                        </div>
+                        <div class="search-section-title">Devices</div>
+                        <div class="search-result-item">
+                            <div class="search-result-icon device"><i class="fas fa-mobile-alt"></i></div>
+                            <div class="search-result-info">
+                                <div class="search-result-name">Pixel 7 Pro Emulator</div>
+                                <div class="search-result-meta">API 34 • Online</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="notification-container">
+                    <button class="icon-btn" id="notification-btn" onclick="toggleNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge"></span>
+                    </button>
+                    <div class="notification-dropdown" id="notification-dropdown">
+                        <div class="notification-header">
+                            <span class="notification-title">Notifications</span>
+                            <span class="notification-mark-read" onclick="markAllRead()">Mark all read</span>
+                        </div>
+                        <div class="notification-list">
+                            <div class="notification-item unread">
+                                <div class="notification-icon error"><i class="fas fa-times-circle"></i></div>
+                                <div class="notification-content">
+                                    <div class="notification-text"><strong>Test Failed:</strong> AI Safety test on Pixel 8 Pro failed with safety check error</div>
+                                    <div class="notification-time">2 minutes ago</div>
+                                </div>
+                            </div>
+                            <div class="notification-item unread">
+                                <div class="notification-icon success"><i class="fas fa-check-circle"></i></div>
+                                <div class="notification-content">
+                                    <div class="notification-text"><strong>Test Suite Complete:</strong> ImageStudio regression passed (23/24 tests)</div>
+                                    <div class="notification-time">15 minutes ago</div>
+                                </div>
+                            </div>
+                            <div class="notification-item">
+                                <div class="notification-icon warning"><i class="fas fa-exclamation-triangle"></i></div>
+                                <div class="notification-content">
+                                    <div class="notification-text"><strong>Device Offline:</strong> Samsung S23 disconnected from USB</div>
+                                    <div class="notification-time">1 hour ago</div>
+                                </div>
+                            </div>
+                            <div class="notification-item">
+                                <div class="notification-icon info"><i class="fas fa-info-circle"></i></div>
+                                <div class="notification-content">
+                                    <div class="notification-text"><strong>Scheduled Run:</strong> Nightly regression suite starting in 30 min</div>
+                                    <div class="notification-time">2 hours ago</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="notification-footer">
+                            <a href="#">View all notifications</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="avatar">NJ</div>
+            </div>
+        </header>
+
+        <div class="page-content">
+            <!-- Welcome Section -->
+            <div class="welcome-section">
+                <h2 class="welcome-greeting" id="greeting">Good morning, Nipun</h2>
+                <p class="welcome-subtitle">Here's what's happening with your QA projects today.</p>
+            </div>
+
+            <!-- All Projects (main showcase: functionality groups for the app) -->
+            <div class="projects-showcase">
+                <h2 class="section-title">All projects</h2>
+                <p class="section-subtitle">ImageStudio — tests grouped by functionality</p>
+                <div class="projects-grid">
+                    <a href="project.html?project=login-auth" class="project-card">
+                        <div class="project-icon" style="background: linear-gradient(135deg, var(--success), #059669);"><i class="fas fa-key"></i></div>
+                        <div class="project-name">Login & Auth</div>
+                        <div class="project-meta">Sign-in, sign-out, session handling</div>
+                        <div class="project-stats">
+                            <span class="project-stat pass"><i class="fas fa-check"></i> 8</span>
+                            <span class="project-stat fail"><i class="fas fa-times"></i> 0</span>
+                        </div>
+                    </a>
+                    <a href="project.html?project=ai-safety" class="project-card">
+                        <div class="project-icon" style="background: linear-gradient(135deg, var(--purple), var(--pink));"><i class="fas fa-shield-alt"></i></div>
+                        <div class="project-name">AI Safety</div>
+                        <div class="project-meta">Harmful prompts, content policy, edge cases</div>
+                        <div class="project-stats">
+                            <span class="project-stat pass"><i class="fas fa-check"></i> 11</span>
+                            <span class="project-stat fail"><i class="fas fa-times"></i> 1</span>
+                        </div>
+                    </a>
+                    <a href="project.html?project=image-generation" class="project-card">
+                        <div class="project-icon" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark));"><i class="fas fa-image"></i></div>
+                        <div class="project-name">Image Generation</div>
+                        <div class="project-meta">Happy path, styles, quality checks</div>
+                        <div class="project-stats">
+                            <span class="project-stat pass"><i class="fas fa-check"></i> 14</span>
+                            <span class="project-stat fail"><i class="fas fa-times"></i> 0</span>
+                        </div>
+                    </a>
+                    <a href="project.html?project=settings" class="project-card">
+                        <div class="project-icon" style="background: linear-gradient(135deg, var(--cyan), #0891B2);"><i class="fas fa-cog"></i></div>
+                        <div class="project-name">Settings</div>
+                        <div class="project-meta">Preferences, account, notifications</div>
+                        <div class="project-stats">
+                            <span class="project-stat pass"><i class="fas fa-check"></i> 6</span>
+                            <span class="project-stat fail"><i class="fas fa-times"></i> 0</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="fas fa-vial"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value">247</div>
+                        <div class="stat-label">Total Tests</div>
+                    </div>
+                    <div class="stat-trend up"><i class="fas fa-arrow-up"></i> 12%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value">94.2%</div>
+                        <div class="stat-label">Pass Rate</div>
+                    </div>
+                    <div class="stat-trend up"><i class="fas fa-arrow-up"></i> 3.1%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value">14</div>
+                        <div class="stat-label">Failed Today</div>
+                    </div>
+                    <div class="stat-trend down"><i class="fas fa-arrow-down"></i> 5</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="fas fa-mobile-screen"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">Active Devices</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="section-header">
+                <h2 class="section-title">Quick Actions</h2>
+            </div>
+            <div class="quick-actions">
+                <div class="quick-action-card" onclick="location.href='index.html'">
+                    <div class="quick-action-icon blue"><i class="fas fa-play"></i></div>
+                    <span class="quick-action-label">New Test Run</span>
+                </div>
+                <div class="quick-action-card" onclick="location.href='index.html'">
+                    <div class="quick-action-icon green"><i class="fas fa-file-lines"></i></div>
+                    <span class="quick-action-label">Create Test Case</span>
+                </div>
+                <div class="quick-action-card" onclick="location.href='create-project.html'">
+                    <div class="quick-action-icon teal"><i class="fas fa-folder-plus"></i></div>
+                    <span class="quick-action-label">Create Project</span>
+                </div>
+                <div class="quick-action-card" onclick="location.href='bug-repro.html'">
+                    <div class="quick-action-icon purple"><i class="fas fa-bug"></i></div>
+                    <span class="quick-action-label">Repro Bug</span>
+                </div>
+            </div>
+
+            <!-- Connectors & Integrations Marketplace -->
+            <div class="connectors-section">
+                <div class="section-header">
+                    <h2 class="section-title">Connectors & Integrations</h2>
+                    <p class="section-subtitle" style="margin-bottom: 0;">Quick Connect — link your tools in one place</p>
+                </div>
+                <div class="connectors-tabs" id="connectorsTabs" role="tablist">
+                    <button type="button" class="connectors-tab active" data-filter="all" role="tab">All</button>
+                    <button type="button" class="connectors-tab" data-filter="Version Control" role="tab">Version Control</button>
+                    <button type="button" class="connectors-tab" data-filter="Project Management" role="tab">Project Management</button>
+                    <button type="button" class="connectors-tab" data-filter="CI/CD" role="tab">CI/CD</button>
+                    <button type="button" class="connectors-tab" data-filter="Communication" role="tab">Communication</button>
+                    <button type="button" class="connectors-tab" data-filter="Device Cloud" role="tab">Device Cloud</button>
+                </div>
+                <div class="connectors-grid" id="connectorsGrid"></div>
+            </div>
+
+            <!-- Main Grid: Recent Test Runs (full width) -->
+            <div class="main-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Test Runs</h3>
+                        <span class="card-action">View All</span>
+                    </div>
+                    <div class="test-runs-table">
+                        <div class="test-run-row header">
+                            <span>Test</span>
+                            <span>Device</span>
+                            <span>Duration</span>
+                            <span>Status</span>
+                            <span>Time</span>
+                        </div>
+                        <div class="test-run-row">
+                            <div class="test-run-info">
+                                <div class="test-run-icon passed"><i class="fas fa-check"></i></div>
+                                <div class="test-run-details">
+                                    <div class="test-run-name">AI Safety - Prompt Blocking</div>
+                                    <div class="test-run-project">AI Safety</div>
+                                </div>
+                            </div>
+                            <div class="test-run-device"><i class="fas fa-mobile-alt"></i> Pixel 7 Pro</div>
+                            <div class="test-run-duration">4.2s</div>
+                            <span class="status-badge passed"><i class="fas fa-check"></i> Passed</span>
+                            <div class="test-run-time">2m ago</div>
+                        </div>
+                        <div class="test-run-row">
+                            <div class="test-run-info">
+                                <div class="test-run-icon failed"><i class="fas fa-times"></i></div>
+                                <div class="test-run-details">
+                                    <div class="test-run-name">Login Flow E2E</div>
+                                    <div class="test-run-project">Login & Auth</div>
+                                </div>
+                            </div>
+                            <div class="test-run-device"><i class="fas fa-mobile-alt"></i> Pixel 8 Pro</div>
+                            <div class="test-run-duration">12.8s</div>
+                            <span class="status-badge failed"><i class="fas fa-times"></i> Failed</span>
+                            <div class="test-run-time">15m ago</div>
+                        </div>
+                        <div class="test-run-row">
+                            <div class="test-run-info">
+                                <div class="test-run-icon passed"><i class="fas fa-check"></i></div>
+                                <div class="test-run-details">
+                                    <div class="test-run-name">Image Generation Happy Path</div>
+                                    <div class="test-run-project">Image Generation</div>
+                                </div>
+                            </div>
+                            <div class="test-run-device"><i class="fas fa-cloud"></i> Firebase</div>
+                            <div class="test-run-duration">8.5s</div>
+                            <span class="status-badge passed"><i class="fas fa-check"></i> Passed</span>
+                            <div class="test-run-time">32m ago</div>
+                        </div>
+                        <div class="test-run-row">
+                            <div class="test-run-info">
+                                <div class="test-run-icon running"><i class="fas fa-spinner fa-spin"></i></div>
+                                <div class="test-run-details">
+                                    <div class="test-run-name">Full Regression Suite</div>
+                                    <div class="test-run-project">Settings</div>
+                                </div>
+                            </div>
+                            <div class="test-run-device"><i class="fas fa-mobile-alt"></i> Samsung S24</div>
+                            <div class="test-run-duration">--</div>
+                            <span class="status-badge running"><i class="fas fa-circle"></i> Running</span>
+                            <div class="test-run-time">Now</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Grid: Device Status + AI Insights -->
+            <div class="bottom-grid">
+                <!-- Device Status -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Device Status</h3>
+                        <span class="card-action">Manage</span>
+                    </div>
+                    <div class="device-list">
+                        <div class="device-item">
+                            <div class="device-icon emulator"><i class="fas fa-laptop"></i></div>
+                            <div class="device-info">
+                                <div class="device-name">Pixel 7 Pro Emulator</div>
+                                <div class="device-meta">API 34 • Android 14</div>
+                            </div>
+                            <div class="device-status online"><span class="device-status-dot"></span> Online</div>
+                        </div>
+                        <div class="device-item">
+                            <div class="device-icon physical"><i class="fas fa-mobile-alt"></i></div>
+                            <div class="device-info">
+                                <div class="device-name">Pixel 8 Pro</div>
+                                <div class="device-meta">USB • 28291FDH3</div>
+                            </div>
+                            <div class="device-status busy"><span class="device-status-dot"></span> Busy</div>
+                        </div>
+                        <div class="device-item">
+                            <div class="device-icon cloud"><i class="fas fa-cloud"></i></div>
+                            <div class="device-info">
+                                <div class="device-name">Firebase: Samsung S24</div>
+                                <div class="device-meta">Cloud • 3 available</div>
+                            </div>
+                            <div class="device-status online"><span class="device-status-dot"></span> Online</div>
+                        </div>
+                        <div class="device-item">
+                            <div class="device-icon physical"><i class="fas fa-mobile-alt"></i></div>
+                            <div class="device-info">
+                                <div class="device-name">Samsung S23</div>
+                                <div class="device-meta">USB • R5CT1</div>
+                            </div>
+                            <div class="device-status offline"><span class="device-status-dot"></span> Offline</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Insights -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-brain" style="color: var(--purple); margin-right: 8px;"></i>AI Insights</h3>
+                    </div>
+                    <div class="insight-list">
+                        <div class="insight-item">
+                            <div class="insight-icon"><i class="fas fa-lightbulb"></i></div>
+                            <div class="insight-content">
+                                <div class="insight-title">Flaky Test Detected</div>
+                                <div class="insight-text">"Login Flow E2E" has failed 3 times this week with timeout errors. Consider increasing wait times.</div>
+                                <div class="insight-action">Fix Now →</div>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon"><i class="fas fa-shield-alt"></i></div>
+                            <div class="insight-content">
+                                <div class="insight-title">AI Safety Coverage</div>
+                                <div class="insight-text">Your AI Safety project has 87% safety test coverage. Add 2 more edge cases for full coverage.</div>
+                                <div class="insight-action">Add Tests →</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connector connection modal (content injected by JS) -->
+        <div class="connector-modal-overlay" id="connectorModalOverlay">
+            <div class="connector-modal" id="connectorModal">
+                <div class="connector-modal-header">
+                    <div class="connector-modal-icon" id="connectorModalIcon"></div>
+                    <h3 class="connector-modal-title" id="connectorModalTitle">Connect</h3>
+                </div>
+                <div class="connector-modal-body" id="connectorModalBody"></div>
+                <div class="connector-modal-footer" id="connectorModalFooter"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Get time-based greeting
+        function getGreeting() {
+            const hour = new Date().getHours();
+            if (hour < 12) return 'Good morning';
+            if (hour < 17) return 'Good afternoon';
+            return 'Good evening';
+        }
+
+        // Set greeting on load
+        document.getElementById('greeting').textContent = `${getGreeting()}, Nipun`;
+
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            document.getElementById('dark-toggle').classList.toggle('active');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        // Load dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+            document.getElementById('dark-toggle').classList.add('active');
+        }
+
+        // Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        }
+
+        // Load sidebar preference
+        if (localStorage.getItem('sidebarCollapsed') === 'true') {
+            document.getElementById('sidebar').classList.add('collapsed');
+        }
+
+        // Submenu Toggle
+        function toggleSubmenu(element) {
+            element.classList.toggle('expanded');
+            const submenu = element.nextElementSibling;
+            if (submenu && submenu.classList.contains('nav-submenu')) {
+                submenu.classList.toggle('show');
+            }
+        }
+
+        // Notification Toggle
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notification-dropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Mark all notifications as read
+        function markAllRead() {
+            document.querySelectorAll('.notification-item.unread').forEach(item => {
+                item.classList.remove('unread');
+            });
+            document.querySelector('.notification-badge').style.display = 'none';
+        }
+
+        // Close notifications when clicking outside
+        document.addEventListener('click', function(e) {
+            const notifContainer = document.querySelector('.notification-container');
+            if (!notifContainer.contains(e.target)) {
+                document.getElementById('notification-dropdown').classList.remove('show');
+            }
+            const projWrap = document.querySelector('.project-selector-wrap');
+            if (projWrap && !projWrap.contains(e.target)) {
+                document.getElementById('projectSelectorDropdown').classList.remove('show');
+            }
+        });
+
+        // Project selector
+        function toggleProjectDropdown() {
+            document.getElementById('projectSelectorDropdown').classList.toggle('show');
+        }
+        function selectProject(projectId, label) {
+            localStorage.setItem('currentProjectId', projectId);
+            localStorage.setItem('currentProjectLabel', label);
+            document.getElementById('currentProjectLabel').textContent = label;
+            document.querySelectorAll('#projectSelectorDropdown .selector-option').forEach(el => {
+                el.classList.toggle('active', el.dataset.project === projectId);
+            });
+            document.getElementById('projectSelectorDropdown').classList.remove('show');
+            if (projectId) {
+                window.location.href = 'project.html?project=' + projectId;
+            }
+        }
+        (function initProjectSelector() {
+            const id = localStorage.getItem('currentProjectId') || '';
+            const label = localStorage.getItem('currentProjectLabel') || 'All projects';
+            document.getElementById('currentProjectLabel').textContent = label;
+            document.querySelectorAll('#projectSelectorDropdown .selector-option').forEach(el => {
+                el.classList.toggle('active', el.dataset.project === id);
+            });
+        })();
+
+        // Search functionality
+        function showSearch() {
+            document.getElementById('search-dropdown').classList.add('show');
+        }
+
+        function hideSearch() {
+            setTimeout(() => {
+                document.getElementById('search-dropdown').classList.remove('show');
+            }, 200);
+        }
+
+        function filterSearch() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const items = document.querySelectorAll('.search-result-item');
+            items.forEach(item => {
+                const name = item.querySelector('.search-result-name').textContent.toLowerCase();
+                item.style.display = name.includes(query) ? 'flex' : 'none';
+            });
+        }
+
+        // Keyboard shortcut for search
+        document.addEventListener('keydown', function(e) {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                e.preventDefault();
+                document.getElementById('search-input').focus();
+            }
+            if (e.key === 'Escape') {
+                document.getElementById('search-input').blur();
+                document.getElementById('search-dropdown').classList.remove('show');
+                document.getElementById('notification-dropdown').classList.remove('show');
+            }
+        });
+
+        // Animate gauge needle on load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const needle = document.getElementById('gauge-needle');
+                if (needle) {
+                    needle.style.transform = 'translateX(-50%) rotate(78deg)';
+                }
+            }, 500);
+        });
+
+        // Schedule toggle
+        document.querySelectorAll('.schedule-toggle').forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                this.classList.toggle('off');
+            });
+        });
+
+        // Animate stats on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.stat-card, .card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.5s ease';
+            observer.observe(el);
+        });
+
+        // Quick actions hover effect
+        document.querySelectorAll('.quick-action-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.querySelector('.quick-action-icon').style.transform = 'scale(1.1)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.querySelector('.quick-action-icon').style.transform = 'scale(1)';
+            });
+        });
+
+        // Add transition to icons
+        document.querySelectorAll('.quick-action-icon').forEach(icon => {
+            icon.style.transition = 'transform 0.2s ease';
+        });
+
+        // --- Connectors & Integrations Marketplace ---
+        const CONNECTORS_STORAGE_KEY = 'quby_connectors_state';
+
+        const CONNECTORS = [
+            { id: 'github', name: 'GitHub', category: 'Version Control', icon: 'fab fa-github', iconBg: '#24292f', status: 'Not Connected',
+                modal: { title: 'Connect GitHub', body: '<div class="form-group"><label>Personal Access Token (PAT)</label><input type="password" id="connector-input-1" placeholder="ghp_xxxxxxxxxxxx" autocomplete="off"></div><p style="font-size:12px;color:var(--gray-500);margin-top:8px;">Create a token with <code>repo</code> scope in GitHub Settings → Developer settings.</p>' } },
+            { id: 'gitlab', name: 'GitLab', category: 'Version Control', icon: 'fab fa-gitlab', iconBg: '#FC6D26', status: 'Not Connected',
+                modal: { title: 'Connect GitLab', body: '<div class="form-group"><label>Access Token</label><input type="password" id="connector-input-1" placeholder="glpat-xxxxxxxxxxxx" autocomplete="off"></div><div class="form-group"><label>Instance URL (optional)</label><input type="url" id="connector-input-2" placeholder="https://gitlab.com" value="https://gitlab.com"></div>' } },
+            { id: 'jira', name: 'Jira', category: 'Project Management', icon: 'fab fa-jira', iconBg: '#0052CC', status: 'Not Connected',
+                modal: { title: 'Connect Jira', body: '<div class="form-group"><label>Jira domain</label><input type="text" id="connector-input-1" placeholder="your-domain.atlassian.net"></div><div class="form-group"><label>Select project</label><select id="connector-input-2"><option value="">Select project</option><option value="QA">QA</option><option value="DEV">DEV</option><option value="OPS">OPS</option></select></div>' } },
+            { id: 'linear', name: 'Linear', category: 'Project Management', icon: 'fas fa-bolt', iconBg: '#5E6AD2', status: 'Not Connected',
+                modal: { title: 'Connect Linear', body: '<div class="form-group"><label>Linear API Key</label><input type="password" id="connector-input-1" placeholder="lin_api_xxxxxxxxxxxx" autocomplete="off"></div><p style="font-size:12px;color:var(--gray-500);">Find your key in Linear → Settings → API.</p>' } },
+            { id: 'jenkins', name: 'Jenkins', category: 'CI/CD', icon: 'fas fa-server', iconBg: '#D24939', status: 'Not Connected',
+                modal: { title: 'Connect Jenkins', body: '<div class="form-group"><label>Jenkins URL</label><input type="url" id="connector-input-1" placeholder="https://jenkins.example.com"></div><div class="form-group"><label>API Token</label><input type="password" id="connector-input-2" placeholder="Your user API token" autocomplete="off"></div>' } },
+            { id: 'github-actions', name: 'GitHub Actions', category: 'CI/CD', icon: 'fas fa-play-circle', iconBg: '#2088FF', status: 'Not Connected',
+                modal: { title: 'Connect GitHub Actions', body: '<p style="font-size:14px;color:var(--gray-600);margin-bottom:16px;">Authorize Quby to read workflow runs and trigger actions from your GitHub account.</p><div class="form-group"><label>GitHub PAT (with workflow scope)</label><input type="password" id="connector-input-1" placeholder="ghp_xxxxxxxxxxxx" autocomplete="off"></div>' } },
+            { id: 'slack', name: 'Slack', category: 'Communication', icon: 'fab fa-slack', iconBg: '#4A154B', status: 'Not Connected',
+                modal: { title: 'Connect Slack', body: '<p style="font-size:14px;color:var(--gray-600);margin-bottom:16px;">Choose a workspace to receive test alerts and run notifications.</p><div class="form-group"><label>Workspace</label><select id="connector-input-1"><option value="quby-qa">Quby QA</option><option value="eng-team">Engineering Team</option></select></div><div class="form-group"><label>Channel (optional)</label><input type="text" id="connector-input-2" placeholder="#qa-alerts"></div>' } },
+            { id: 'pagerduty', name: 'PagerDuty', category: 'Communication', icon: 'fas fa-bell', iconBg: '#06AC38', status: 'Not Connected',
+                modal: { title: 'Connect PagerDuty', body: '<div class="form-group"><label>Integration Key (Events API v2)</label><input type="password" id="connector-input-1" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off"></div><p style="font-size:12px;color:var(--gray-500);">Create a service integration in PagerDuty to get the key.</p>' } },
+            { id: 'browserstack', name: 'BrowserStack', category: 'Device Cloud', icon: 'fas fa-cloud', iconBg: '#0F8B8B', status: 'Not Connected',
+                modal: { title: 'Connect BrowserStack', body: '<div class="form-group"><label>Username</label><input type="text" id="connector-input-1" placeholder="your@email.com"></div><div class="form-group"><label>Access Key</label><input type="password" id="connector-input-2" placeholder="Your BrowserStack access key" autocomplete="off"></div>' } },
+            { id: 'saucelabs', name: 'Sauce Labs', category: 'Device Cloud', icon: 'fas fa-flask', iconBg: '#E2231A', status: 'Not Connected',
+                modal: { title: 'Connect Sauce Labs', body: '<div class="form-group"><label>Username</label><input type="text" id="connector-input-1" placeholder="your-username"></div><div class="form-group"><label>Access Key</label><input type="password" id="connector-input-2" placeholder="Your Sauce Labs access key" autocomplete="off"></div>' } },
+        ];
+
+        function getConnectorsState() {
+            try {
+                const raw = localStorage.getItem(CONNECTORS_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function setConnectorConnected(id, connected) {
+            const state = getConnectorsState();
+            state[id] = connected ? 'Connected' : 'Not Connected';
+            localStorage.setItem(CONNECTORS_STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function applyConnectorsState() {
+            const state = getConnectorsState();
+            CONNECTORS.forEach(c => {
+                if (state[c.id] !== undefined) c.status = state[c.id];
+            });
+        }
+
+        let currentConnectorFilter = 'all';
+
+        function renderConnectors() {
+            applyConnectorsState();
+            const grid = document.getElementById('connectorsGrid');
+            const list = currentConnectorFilter === 'all'
+                ? CONNECTORS
+                : CONNECTORS.filter(c => c.category === currentConnectorFilter);
+            grid.innerHTML = list.map(c => {
+                const isConnected = c.status === 'Connected';
+                const statusClass = isConnected ? 'connected' : 'not-connected';
+                const statusText = isConnected ? 'Connected' : 'Not Connected';
+                const btnClass = isConnected ? '' : 'primary';
+                const btnText = isConnected ? 'Manage' : 'Connect';
+                const btnIcon = isConnected ? 'fa-cog' : 'fa-plug';
+                return `<div class="connector-card" data-connector-id="${c.id}">
+                    <div class="connector-card-header">
+                        <div class="connector-icon" style="background:${c.iconBg || 'var(--primary)'}"><i class="${c.icon}"></i></div>
+                        <div class="connector-info">
+                            <div class="connector-name">${c.name}</div>
+                            <div class="connector-category">${c.category}</div>
+                        </div>
+                    </div>
+                    <span class="connector-status-badge ${statusClass}"><i class="fas fa-${isConnected ? 'check-circle' : 'circle'}"></i> ${statusText}</span>
+                    <div class="connector-card-actions">
+                        <button type="button" class="connector-btn ${btnClass} connector-connect-btn" data-connector-id="${c.id}"><i class="fas ${btnIcon}"></i> ${btnText}</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openConnectorModal(connector) {
+            const overlay = document.getElementById('connectorModalOverlay');
+            const iconEl = document.getElementById('connectorModalIcon');
+            const titleEl = document.getElementById('connectorModalTitle');
+            const bodyEl = document.getElementById('connectorModalBody');
+            const footerEl = document.getElementById('connectorModalFooter');
+            iconEl.style.background = connector.iconBg || 'var(--primary)';
+            iconEl.innerHTML = `<i class="${connector.icon}"></i>`;
+            titleEl.textContent = connector.modal.title;
+            bodyEl.innerHTML = connector.modal.body;
+            bodyEl.classList.remove('connector-modal-loading');
+            footerEl.innerHTML = `<button type="button" class="btn-secondary" data-action="cancel">Cancel</button><button type="button" class="btn-primary" data-action="connect" data-connector-id="${connector.id}">Connect</button>`;
+            overlay.classList.add('show');
+            const firstInput = bodyEl.querySelector('input, select');
+            if (firstInput) setTimeout(() => firstInput.focus(), 100);
+        }
+
+        function showConnectorLoading(connector) {
+            const titleEl = document.getElementById('connectorModalTitle');
+            const bodyEl = document.getElementById('connectorModalBody');
+            const footerEl = document.getElementById('connectorModalFooter');
+            titleEl.textContent = `Connecting to ${connector.name}…`;
+            bodyEl.innerHTML = '<div class="connector-modal-loading"><div class="spinner"></div><div class="loading-text">Completing OAuth handshake…</div></div>';
+            bodyEl.classList.add('connector-modal-loading');
+            footerEl.innerHTML = '';
+        }
+
+        function closeConnectorModal() {
+            document.getElementById('connectorModalOverlay').classList.remove('show');
+        }
+
+        function connectConnector(connectorId) {
+            const connector = CONNECTORS.find(c => c.id === connectorId);
+            if (!connector) return;
+            showConnectorLoading(connector);
+            setTimeout(() => {
+                connector.status = 'Connected';
+                setConnectorConnected(connectorId, true);
+                renderConnectors();
+                closeConnectorModal();
+            }, 1500);
+        }
+
+        document.getElementById('connectorsTabs').addEventListener('click', function (e) {
+            const tab = e.target.closest('.connectors-tab');
+            if (!tab) return;
+            currentConnectorFilter = tab.dataset.filter;
+            document.querySelectorAll('#connectorsTabs .connectors-tab').forEach(t => t.classList.toggle('active', t === tab));
+            renderConnectors();
+        });
+
+        document.getElementById('connectorsGrid').addEventListener('click', function (e) {
+            const btn = e.target.closest('.connector-connect-btn');
+            if (!btn) return;
+            const id = btn.dataset.connectorId;
+            const connector = CONNECTORS.find(c => c.id === id);
+            if (!connector) return;
+            e.preventDefault();
+            if (connector.status === 'Connected') {
+                const overlay = document.getElementById('connectorModalOverlay');
+                const iconEl = document.getElementById('connectorModalIcon');
+                const titleEl = document.getElementById('connectorModalTitle');
+                const bodyEl = document.getElementById('connectorModalBody');
+                const footerEl = document.getElementById('connectorModalFooter');
+                iconEl.style.background = connector.iconBg || 'var(--primary)';
+                iconEl.innerHTML = `<i class="${connector.icon}"></i>`;
+                titleEl.textContent = 'Manage ' + connector.name;
+                bodyEl.innerHTML = '<p style="font-size:14px;color:var(--gray-600);">This integration is connected. Disconnect below to revoke access.</p>';
+                bodyEl.classList.remove('connector-modal-loading');
+                footerEl.innerHTML = '<button type="button" class="btn-secondary" data-action="cancel">Close</button><button type="button" class="btn-primary" data-action="disconnect" data-connector-id="' + id + '">Disconnect</button>';
+                overlay.classList.add('show');
+                return;
+            }
+            openConnectorModal(connector);
+        });
+
+        document.getElementById('connectorModalOverlay').addEventListener('click', function (e) {
+            if (e.target === this) closeConnectorModal();
+        });
+        document.getElementById('connectorModalOverlay').addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeConnectorModal();
+        });
+
+        document.getElementById('connectorModalFooter').addEventListener('click', function (e) {
+            const action = e.target.dataset.action;
+            const id = e.target.dataset.connectorId;
+            if (action === 'cancel' || action === 'close') closeConnectorModal();
+            else if (action === 'connect' && id) connectConnector(id);
+            else if (action === 'disconnect' && id) {
+                const connector = CONNECTORS.find(c => c.id === id);
+                if (connector) {
+                    connector.status = 'Not Connected';
+                    setConnectorConnected(id, false);
+                    renderConnectors();
+                    closeConnectorModal();
+                }
+            }
+        });
+
+        (function initConnectors() {
+            applyConnectorsState();
+            renderConnectors();
+        })();
+    </script>
+</body>
+</html>

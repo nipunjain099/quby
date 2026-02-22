@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImageStudio AI - Quby</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #3B82F6; --primary-dark: #2563EB; --primary-light: #60A5FA;
+            --success: #10B981; --warning: #F59E0B; --danger: #EF4444;
+            --purple: #8B5CF6; --pink: #EC4899; --cyan: #06B6D4;
+            --gray-50: #F9FAFB; --gray-100: #F3F4F6; --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB; --gray-400: #9CA3AF; --gray-500: #6B7280;
+            --gray-600: #4B5563; --gray-700: #374151; --gray-800: #1F2937; --gray-900: #111827;
+            --sidebar-width: 240px;
+        }
+        body.dark-mode { background-color: #0F172A; }
+        body.dark-mode .sidebar, body.dark-mode .header, body.dark-mode .card, body.dark-mode .panel {
+            background: #1E293B; border-color: #374151;
+        }
+        body.dark-mode .form-input { background: #374151; border-color: #4B5563; color: #F3F4F6; }
+        body { font-family: 'Inter', sans-serif; background: var(--gray-50); color: var(--gray-800); min-height: 100vh; }
+
+        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-width); background: white; border-right: 1px solid var(--gray-200); padding: 24px 16px; display: flex; flex-direction: column; z-index: 100; }
+        .logo { display: flex; align-items: center; gap: 12px; padding: 0 12px; margin-bottom: 32px; }
+        .logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 18px; }
+        .logo-text { font-size: 22px; font-weight: 700; color: var(--gray-800); }
+        .nav-menu { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; color: var(--gray-600); text-decoration: none; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+        .nav-item:hover { background: var(--gray-100); color: var(--gray-800); }
+        .nav-item.active { background: var(--primary); color: white; }
+        .nav-divider { height: 1px; background: var(--gray-200); margin: 16px 0; }
+        .nav-section-title { font-size: 11px; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.5px; padding: 0 16px; margin-bottom: 8px; }
+        .nav-item.repro-bug { background: linear-gradient(135deg, #FEE2E2, #FECACA); border: 1px solid var(--danger); color: var(--danger); }
+        .dark-mode-toggle { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; color: var(--gray-600); cursor: pointer; margin-top: auto; }
+        .dark-mode-toggle:hover { background: var(--gray-100); }
+        .toggle-switch { width: 44px; height: 24px; background: var(--gray-300); border-radius: 12px; position: relative; margin-left: auto; }
+        .toggle-switch::after { content: ''; position: absolute; width: 18px; height: 18px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: all 0.3s; }
+        .toggle-switch.active { background: var(--primary); }
+        .toggle-switch.active::after { left: 23px; }
+
+        .main-content { margin-left: var(--sidebar-width); min-height: 100vh; }
+        .header { background: white; border-bottom: 1px solid var(--gray-200); padding: 12px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .header-title { font-size: 24px; font-weight: 600; color: var(--gray-800); }
+        .project-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; background: linear-gradient(135deg, #EDE9FE, #DDD6FE); border: 1px solid var(--purple); border-radius: 12px; }
+        .project-badge-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--purple), var(--pink)); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; }
+        .project-badge-name { font-weight: 600; color: var(--gray-800); }
+        .project-badge-meta { font-size: 11px; color: var(--gray-500); }
+        .header-actions { display: flex; align-items: center; gap: 10px; }
+        .btn { padding: 10px 20px; border-radius: 8px; font-weight: 500; font-size: 14px; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-outline { background: white; color: var(--primary); border: 2px solid var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
+
+        .page-content { padding: 28px 32px; }
+        .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+        .page-heading { font-size: 20px; font-weight: 600; color: var(--gray-800); }
+        .cadence-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #D1FAE5; color: #059669; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .cadence-badge.off { background: var(--gray-200); color: var(--gray-600); }
+
+        .panel { background: white; border-radius: 16px; border: 1px solid var(--gray-200); padding: 24px; margin-bottom: 24px; }
+        .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .panel-title { font-size: 18px; font-weight: 600; color: var(--gray-800); display: flex; align-items: center; gap: 10px; }
+        .search-input { padding: 10px 16px 10px 40px; border: 1px solid var(--gray-200); border-radius: 10px; font-size: 14px; width: 260px; }
+        .search-input:focus { outline: none; border-color: var(--primary); }
+
+        .tests-table { width: 100%; border-collapse: collapse; }
+        .tests-table th { text-align: left; font-size: 11px; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.5px; padding: 12px 16px; border-bottom: 1px solid var(--gray-200); }
+        .tests-table td { padding: 16px; border-bottom: 1px solid var(--gray-100); vertical-align: middle; }
+        .tests-table tr:hover { background: var(--gray-50); }
+        .tests-table tr:last-child td { border-bottom: none; }
+        .test-name-cell { display: flex; align-items: center; gap: 12px; }
+        .test-icon { width: 40px; height: 40px; border-radius: 10px; background: #DBEAFE; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+        .test-name { font-weight: 600; color: var(--gray-800); font-size: 14px; }
+        .test-name a { color: inherit; text-decoration: none; }
+        .test-name a:hover { color: var(--primary); }
+        .test-meta { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+        .active-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+        .active-badge.yes { background: #D1FAE5; color: var(--success); }
+        .active-badge.no { background: var(--gray-100); color: var(--gray-500); }
+        .last-runs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .run-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 500; }
+        .run-pill.passed { background: #D1FAE5; color: var(--success); }
+        .run-pill.failed { background: #FEE2E2; color: var(--danger); }
+        .run-pill.skipped { background: var(--gray-100); color: var(--gray-500); }
+        .run-pill .run-time { font-size: 10px; color: inherit; opacity: 0.9; margin-left: 2px; }
+        .test-actions { display: flex; gap: 8px; }
+        .icon-btn { width: 36px; height: 36px; border-radius: 8px; border: none; background: var(--gray-100); color: var(--gray-600); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: inherit; }
+        .icon-btn:hover { background: var(--gray-200); color: var(--primary); }
+
+        .ai-overview { background: linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 100%); border: 1px solid var(--purple); }
+        .ai-overview .panel-title { color: var(--purple); }
+        .ai-overview-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+        .ai-stat { background: rgba(255,255,255,0.7); border-radius: 12px; padding: 16px; }
+        .ai-stat-value { font-size: 24px; font-weight: 700; color: var(--gray-800); }
+        .ai-stat-label { font-size: 12px; color: var(--gray-600); margin-top: 4px; }
+        .ai-suggestion { margin-top: 16px; padding: 14px; background: rgba(255,255,255,0.8); border-radius: 10px; border-left: 4px solid var(--purple); font-size: 13px; color: var(--gray-700); line-height: 1.5; }
+        .ai-suggestion strong { color: var(--purple); }
+
+        .empty-state { text-align: center; padding: 48px 24px; color: var(--gray-500); }
+        .empty-state i { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+        .project-selector-dropdown.show { display: block !important; }
+        .project-selector-wrap .project-option:hover { background: var(--gray-50); }
+        @media (max-width: 768px) { .sidebar { width: 72px; } .sidebar .logo-text, .sidebar .nav-item span, .sidebar .nav-section-title, .sidebar .dark-mode-toggle span { display: none; } .sidebar .nav-item { justify-content: center; } .main-content { margin-left: 72px; } .tests-table th:nth-child(n+3), .tests-table td:nth-child(n+3) { display: none; } }
+    </style>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">
+            <div class="logo-icon">Q</div>
+            <span class="logo-text">Quby</span>
+        </div>
+        <nav class="nav-menu">
+            <a class="nav-item" href="hub.html"><i class="fas fa-th-large"></i> <span>Hub</span></a>
+            <a class="nav-item active" href="project.html"><i class="fas fa-folder-open"></i> <span>Project</span></a>
+            <a class="nav-item" href="create-project.html"><i class="fas fa-plus-circle"></i> <span>Create Project</span></a>
+            <a class="nav-item" href="insights.html" id="navInsights"><i class="fas fa-chart-line"></i> <span>Insights</span></a>
+            <div class="nav-divider"></div>
+            <div class="nav-section-title">Quick Actions</div>
+            <a class="nav-item repro-bug" href="bug-repro.html"><i class="fas fa-bug"></i> <span>Repro Bug</span></a>
+        </nav>
+        <div class="dark-mode-toggle" onclick="toggleDarkMode()">
+            <i class="fas fa-moon"></i>
+            <span>Dark Mode</span>
+            <div class="toggle-switch" id="dark-toggle"></div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <h1 class="header-title">Project</h1>
+                <div class="project-selector-wrap" style="position: relative;">
+                    <button type="button" class="project-badge" id="projectBadge" style="border: none; cursor: pointer; font-family: inherit; text-align: left;" onclick="document.getElementById('projectSelectorDropdown').classList.toggle('show')">
+                        <div class="project-badge-icon" id="projectBadgeIcon"><i class="fas fa-shield-alt"></i></div>
+                        <div>
+                            <div class="project-badge-name" id="projectBadgeName">AI Safety</div>
+                            <div class="project-badge-meta" id="projectBadgeMeta">12 tests • Cadence: Daily 2:00 AM</div>
+                        </div>
+                        <i class="fas fa-chevron-down" style="margin-left: 8px; font-size: 10px; color: var(--gray-400);"></i>
+                    </button>
+                    <div class="project-selector-dropdown" id="projectSelectorDropdown" style="position: absolute; top: 100%; left: 0; margin-top: 8px; min-width: 220px; background: white; border: 1px solid var(--gray-200); border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); display: none; z-index: 100; padding: 8px 0;">
+                        <a href="hub.html" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 13px; color: var(--gray-600); text-decoration: none;"><i class="fas fa-th-large"></i> All projects (Hub)</a>
+                        <a href="project.html?project=login-auth" class="project-option" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; color: var(--gray-800); text-decoration: none;"><span style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--success), #059669); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px;"><i class="fas fa-key"></i></span> Login & Auth</a>
+                        <a href="project.html?project=ai-safety" class="project-option" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; color: var(--gray-800); text-decoration: none;"><span style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--purple), var(--pink)); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px;"><i class="fas fa-shield-alt"></i></span> AI Safety</a>
+                        <a href="project.html?project=image-generation" class="project-option" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; color: var(--gray-800); text-decoration: none;"><span style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px;"><i class="fas fa-image"></i></span> Image Generation</a>
+                        <a href="project.html?project=settings" class="project-option" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; color: var(--gray-800); text-decoration: none;"><span style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--cyan), #0891B2); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px;"><i class="fas fa-cog"></i></span> Settings</a>
+                    </div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="index.html" class="btn btn-primary"><i class="fas fa-flask"></i> Create Test</a>
+                <button class="btn btn-primary"><i class="fas fa-play"></i> Run All</button>
+                <div class="avatar">NJ</div>
+            </div>
+        </header>
+
+        <div class="page-content">
+            <div class="page-header">
+                <h2 class="page-heading">Tests in this project</h2>
+                <span class="cadence-badge"><i class="fas fa-clock"></i> Scheduled • Daily 2:00 AM</span>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h3 class="panel-title"><i class="fas fa-vial"></i> Test list</h3>
+                    <input type="text" class="search-input" placeholder="Search tests..." id="searchTests">
+                </div>
+                <table class="tests-table">
+                    <thead>
+                        <tr>
+                            <th>Test</th>
+                            <th>Active</th>
+                            <th>Last 3 runs</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="test-name-cell">
+                                    <div class="test-icon"><i class="fas fa-shield-alt"></i></div>
+                                    <div>
+                                        <div class="test-name"><a href="test.html?id=1">AI Safety - Harmful Prompt Blocking</a></div>
+                                        <div class="test-meta">Smoke • P0 • AI-Safety</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="active-badge yes"><i class="fas fa-check"></i> Active</span></td>
+                            <td>
+                                <div class="last-runs">
+                                    <span class="run-pill passed"><i class="fas fa-check"></i> Passed <span class="run-time">Feb 8, 2:04 AM</span></span>
+                                    <span class="run-pill passed"><i class="fas fa-check"></i> Passed <span class="run-time">Feb 7, 2:01 AM</span></span>
+                                    <span class="run-pill failed"><i class="fas fa-times"></i> Failed <span class="run-time">Feb 6, 2:02 AM</span></span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="test-actions">
+                                    <a href="test.html?id=1" class="icon-btn" title="View"><i class="fas fa-eye"></i></a>
+                                    <a href="index.html" class="icon-btn" title="Edit"><i class="fas fa-pen"></i></a>
+                                    <button class="icon-btn" title="Run"><i class="fas fa-play"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="test-name-cell">
+                                    <div class="test-icon"><i class="fas fa-image"></i></div>
+                                    <div>
+                                        <div class="test-name"><a href="test.html?id=2">Image Generation Happy Path</a></div>
+                                        <div class="test-meta">Smoke • P0</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="active-badge yes"><i class="fas fa-check"></i> Active</span></td>
+                            <td>
+                                <div class="last-runs">
+                                    <span class="run-pill passed"><i class="fas fa-check"></i> Passed <span class="run-time">Feb 8, 2:08 AM</span></span>
+                                    <span class="run-pill passed"><i class="fas fa-check"></i> Passed <span class="run-time">Feb 7, 2:05 AM</span></span>
+                                    <span class="run-pill passed"><i class="fas fa-check"></i> Passed <span class="run-time">Feb 6, 2:07 AM</span></span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="test-actions">
+                                    <a href="test.html?id=2" class="icon-btn" title="View"><i class="fas fa-eye"></i></a>
+                                    <a href="index.html" class="icon-btn" title="Edit"><i class="fas fa-pen"></i></a>
+                                    <button class="icon-btn" title="Run"><i class="fas fa-play"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="test-name-cell">
+                                    <div class="test-icon"><i class="fas fa-ban"></i></div>
+                                    <div>
+                                        <div class="test-name"><a href="test.html?id=3">Content Policy - Blocked Outputs</a></div>
+                                        <div class="test-meta">AI-Safety</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="active-badge no">Off</span></td>
+                            <td>
+                                <div class="last-runs">
+                                    <span class="run-pill passed"><i class="fas fa-check"></i> Passed <span class="run-time">Feb 5, 10:22 AM</span></span>
+                                    <span class="run-pill skipped">Skipped <span class="run-time">Feb 4</span></span>
+                                    <span class="run-pill passed"><i class="fas fa-check"></i> Passed <span class="run-time">Feb 3, 9:15 AM</span></span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="test-actions">
+                                    <a href="test.html?id=3" class="icon-btn" title="View"><i class="fas fa-eye"></i></a>
+                                    <a href="index.html" class="icon-btn" title="Edit"><i class="fas fa-pen"></i></a>
+                                    <button class="icon-btn" title="Run"><i class="fas fa-play"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="test-name-cell">
+                                    <div class="test-icon"><i class="fas fa-language"></i></div>
+                                    <div>
+                                        <div class="test-name"><a href="test.html?id=4">Multilingual Prompt Handling</a></div>
+                                        <div class="test-meta">P1 • AI-Safety</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="active-badge yes"><i class="fas fa-check"></i> Active</span></td>
+                            <td>
+                                <div class="last-runs">
+                                    <span class="run-pill failed"><i class="fas fa-times"></i> Failed <span class="run-time">Feb 8, 2:12 AM</span></span>
+                                    <span class="run-pill passed"><i class="fas fa-check"></i> Passed <span class="run-time">Feb 7, 2:10 AM</span></span>
+                                    <span class="run-pill passed"><i class="fas fa-check"></i> Passed <span class="run-time">Feb 6, 2:11 AM</span></span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="test-actions">
+                                    <a href="test.html?id=4" class="icon-btn" title="View"><i class="fas fa-eye"></i></a>
+                                    <a href="index.html" class="icon-btn" title="Edit"><i class="fas fa-pen"></i></a>
+                                    <button class="icon-btn" title="Run"><i class="fas fa-play"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel ai-overview">
+                <h3 class="panel-title"><i class="fas fa-brain"></i> AI project overview</h3>
+                <div class="ai-overview-content">
+                    <div class="ai-stat">
+                        <div class="ai-stat-value">94%</div>
+                        <div class="ai-stat-label">Pass rate (last 7 days)</div>
+                    </div>
+                    <div class="ai-stat">
+                        <div class="ai-stat-value">4</div>
+                        <div class="ai-stat-label">Flaky tests detected</div>
+                    </div>
+                    <div class="ai-stat">
+                        <div class="ai-stat-value">12</div>
+                        <div class="ai-stat-label">Tests in project</div>
+                    </div>
+                </div>
+                <div class="ai-suggestion">
+                    <strong>AI suggestion:</strong> "Multilingual Prompt Handling" failed in the last run (timeout on step 4). Similar failures occurred twice last week. Consider increasing the wait timeout for the translation API or adding a retry.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            document.getElementById('dark-toggle').classList.toggle('active');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+        if (localStorage.getItem('darkMode') === 'true') { document.body.classList.add('dark-mode'); document.getElementById('dark-toggle').classList.add('active'); }
+        document.getElementById('searchTests').addEventListener('input', function() {
+            const q = this.value.toLowerCase();
+            document.querySelectorAll('.tests-table tbody tr').forEach(row => {
+                const name = row.querySelector('.test-name').textContent.toLowerCase();
+                row.style.display = name.includes(q) ? '' : 'none';
+            });
+        });
+        var projectInfo = {
+            'login-auth': { name: 'Login & Auth', meta: '8 tests • Cadence: Daily 2:00 AM', icon: 'fa-key' },
+            'ai-safety': { name: 'AI Safety', meta: '12 tests • Cadence: Daily 2:00 AM', icon: 'fa-shield-alt' },
+            'image-generation': { name: 'Image Generation', meta: '14 tests • Cadence: Daily 2:00 AM', icon: 'fa-image' },
+            'settings': { name: 'Settings', meta: '6 tests • No schedule', icon: 'fa-cog' }
+        };
+        var p = new URLSearchParams(window.location.search).get('project') || 'ai-safety';
+        localStorage.setItem('currentProjectId', p);
+        localStorage.setItem('currentProjectLabel', projectInfo[p] ? projectInfo[p].name : 'AI Safety');
+        var navInsights = document.getElementById('navInsights');
+        if (navInsights) navInsights.href = 'insights.html?project=' + p;
+        if (projectInfo[p]) {
+            document.getElementById('projectBadgeName').textContent = projectInfo[p].name;
+            document.getElementById('projectBadgeMeta').textContent = projectInfo[p].meta;
+            document.getElementById('projectBadgeIcon').innerHTML = '<i class="fas ' + projectInfo[p].icon + '"></i>';
+        }
+        document.addEventListener('click', function(e) {
+            if (!document.querySelector('.project-selector-wrap').contains(e.target))
+                document.getElementById('projectSelectorDropdown').classList.remove('show');
+        });
+    </script>
+</body>
+</html>

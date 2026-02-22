@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Project - Quby</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #3B82F6; --primary-dark: #2563EB; --primary-light: #60A5FA;
+            --success: #10B981; --warning: #F59E0B; --danger: #EF4444;
+            --purple: #8B5CF6; --pink: #EC4899; --cyan: #06B6D4;
+            --gray-50: #F9FAFB; --gray-100: #F3F4F6; --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB; --gray-400: #9CA3AF; --gray-500: #6B7280;
+            --gray-600: #4B5563; --gray-700: #374151; --gray-800: #1F2937; --gray-900: #111827;
+            --sidebar-width: 240px;
+        }
+        body.dark-mode { background-color: #0F172A; }
+        body.dark-mode .sidebar, body.dark-mode .header, body.dark-mode .panel { background: #1E293B; border-color: #374151; }
+        body.dark-mode .form-input, body.dark-mode .variable-value { background: #374151; border-color: #4B5563; color: #F3F4F6; }
+        body.dark-mode .device-option { background: #2D3B4F; }
+        body.dark-mode .device-option.selected { background: #1E3A5F; }
+        body { font-family: 'Inter', sans-serif; background: var(--gray-50); color: var(--gray-800); min-height: 100vh; }
+
+        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-width); background: white; border-right: 1px solid var(--gray-200); padding: 24px 16px; display: flex; flex-direction: column; z-index: 100; }
+        .logo { display: flex; align-items: center; gap: 12px; padding: 0 12px; margin-bottom: 32px; }
+        .logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 18px; }
+        .logo-text { font-size: 22px; font-weight: 700; color: var(--gray-800); }
+        .nav-menu { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; color: var(--gray-600); text-decoration: none; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+        .nav-item:hover { background: var(--gray-100); color: var(--gray-800); }
+        .nav-item.active { background: var(--primary); color: white; }
+        .nav-divider { height: 1px; background: var(--gray-200); margin: 16px 0; }
+        .nav-section-title { font-size: 11px; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.5px; padding: 0 16px; margin-bottom: 8px; }
+        .nav-item.repro-bug { background: linear-gradient(135deg, #FEE2E2, #FECACA); border: 1px solid var(--danger); color: var(--danger); }
+        .dark-mode-toggle { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; color: var(--gray-600); cursor: pointer; margin-top: auto; }
+        .toggle-switch { width: 44px; height: 24px; background: var(--gray-300); border-radius: 12px; position: relative; margin-left: auto; }
+        .toggle-switch::after { content: ''; position: absolute; width: 18px; height: 18px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: all 0.3s; }
+        .toggle-switch.active { background: var(--primary); }
+        .toggle-switch.active::after { left: 23px; }
+
+        .main-content { margin-left: var(--sidebar-width); min-height: 100vh; }
+        .header { background: white; border-bottom: 1px solid var(--gray-200); padding: 12px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+        .header-title { font-size: 24px; font-weight: 600; color: var(--gray-800); }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
+
+        .page-content { padding: 28px 32px; max-width: 800px; }
+        .panel { background: white; border-radius: 16px; border: 1px solid var(--gray-200); padding: 24px; margin-bottom: 24px; }
+        .panel-title { font-size: 18px; font-weight: 600; color: var(--gray-800); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; font-size: 14px; font-weight: 500; color: var(--gray-700); margin-bottom: 8px; }
+        .form-input { width: 100%; padding: 12px 16px; border: 1px solid var(--gray-300); border-radius: 10px; font-size: 14px; font-family: inherit; }
+        .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .form-hint { font-size: 12px; color: var(--gray-500); margin-top: 6px; }
+
+        .device-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+        .device-option { padding: 14px; border: 2px solid var(--gray-200); border-radius: 12px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 12px; background: var(--gray-50); }
+        .device-option:hover { border-color: var(--primary-light); }
+        .device-option.selected { border-color: var(--primary); background: #EFF6FF; }
+        .device-option-icon { width: 36px; height: 36px; border-radius: 8px; background: #DBEAFE; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .device-option-name { font-weight: 500; color: var(--gray-800); font-size: 13px; }
+        .device-option-meta { font-size: 11px; color: var(--gray-500); }
+
+        .cadence-options { display: flex; flex-wrap: wrap; gap: 10px; }
+        .cadence-option { padding: 12px 20px; border: 2px solid var(--gray-200); border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--gray-700); background: white; transition: all 0.2s; }
+        .cadence-option:hover { border-color: var(--primary-light); }
+        .cadence-option.selected { border-color: var(--primary); background: #EFF6FF; color: var(--primary); }
+        .cadence-custom { margin-top: 12px; display: none; }
+        .cadence-custom.show { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .cadence-custom .form-input { width: 120px; }
+        .cadence-custom select.form-input { width: 140px; }
+
+        .variables-panel { border-color: var(--purple); background: linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 100%); }
+        .variables-panel .panel-title { color: var(--purple); }
+        .variable-list { display: flex; flex-direction: column; gap: 12px; }
+        .variable-item { display: grid; grid-template-columns: 140px 1fr 40px; gap: 10px; align-items: center; }
+        .variable-name { padding: 10px 12px; background: white; border: 1px solid var(--purple); border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--purple); font-family: monospace; }
+        .variable-value { padding: 10px 12px; background: white; border: 1px solid var(--gray-300); border-radius: 8px; font-size: 13px; }
+        .variable-value:focus { outline: none; border-color: var(--purple); }
+        .variable-delete { width: 40px; height: 40px; border-radius: 8px; border: none; background: rgba(239,68,68,0.1); color: var(--danger); cursor: pointer; }
+        .variable-delete:hover { background: rgba(239,68,68,0.2); }
+        .add-variable-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; background: white; border: 2px dashed var(--purple); border-radius: 10px; color: var(--purple); font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 12px; }
+        .add-variable-btn:hover { background: #EDE9FE; }
+
+        .ai-hint { margin-top: 16px; padding: 14px; background: rgba(139,92,246,0.1); border-radius: 10px; border-left: 4px solid var(--purple); font-size: 13px; color: var(--gray-700); display: flex; gap: 12px; align-items: flex-start; }
+        .ai-hint i { color: var(--purple); margin-top: 2px; }
+        .form-actions { display: flex; gap: 12px; margin-top: 24px; }
+        .btn { padding: 12px 24px; border-radius: 10px; font-weight: 500; font-size: 14px; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: var(--gray-100); color: var(--gray-700); }
+        .btn-secondary:hover { background: var(--gray-200); }
+        @media (max-width: 768px) { .sidebar { width: 72px; } .sidebar .logo-text, .sidebar .nav-item span, .sidebar .nav-section-title, .sidebar .dark-mode-toggle span { display: none; } .main-content { margin-left: 72px; } .variable-item { grid-template-columns: 1fr 1fr 40px; } }
+    </style>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">
+            <div class="logo-icon">Q</div>
+            <span class="logo-text">Quby</span>
+        </div>
+        <nav class="nav-menu">
+            <a class="nav-item" href="hub.html"><i class="fas fa-th-large"></i> <span>Hub</span></a>
+            <a class="nav-item" href="project.html"><i class="fas fa-folder-open"></i> <span>Project</span></a>
+            <a class="nav-item active" href="create-project.html"><i class="fas fa-plus-circle"></i> <span>Create Project</span></a>
+            <a class="nav-item" href="insights.html"><i class="fas fa-chart-line"></i> <span>Insights</span></a>
+            <div class="nav-divider"></div>
+            <div class="nav-section-title">Quick Actions</div>
+            <a class="nav-item repro-bug" href="bug-repro.html"><i class="fas fa-bug"></i> <span>Repro Bug</span></a>
+        </nav>
+        <div class="dark-mode-toggle" onclick="toggleDarkMode()">
+            <i class="fas fa-moon"></i>
+            <span>Dark Mode</span>
+            <div class="toggle-switch" id="dark-toggle"></div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <div class="header-left" style="display: flex; align-items: center; gap: 16px;">
+                <h1 class="header-title">Create Project</h1>
+                <div style="position: relative;" id="projectSelectorWrap">
+                    <button type="button" style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--gray-100); border: 1px solid var(--gray-200); border-radius: 10px; font-size: 14px; cursor: pointer; font-family: inherit;" onclick="document.getElementById('projectDropdown').classList.toggle('show')">
+                        <i class="fas fa-mobile-alt" style="color: var(--gray-500);"></i>
+                        <span>ImageStudio</span>
+                        <i class="fas fa-chevron-down" style="font-size: 10px; color: var(--gray-400);"></i>
+                    </button>
+                    <div id="projectDropdown" style="position: absolute; top: 100%; left: 0; margin-top: 8px; min-width: 220px; background: white; border: 1px solid var(--gray-200); border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); display: none; z-index: 100; padding: 8px 0;">
+                        <a href="hub.html" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 13px; color: var(--gray-600); text-decoration: none;"><i class="fas fa-th-large"></i> All projects (Hub)</a>
+                        <a href="project.html?project=login-auth" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; color: var(--gray-800); text-decoration: none;"><i class="fas fa-key"></i> Login & Auth</a>
+                        <a href="project.html?project=ai-safety" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; color: var(--gray-800); text-decoration: none;"><i class="fas fa-shield-alt"></i> AI Safety</a>
+                        <a href="project.html?project=image-generation" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; color: var(--gray-800); text-decoration: none;"><i class="fas fa-image"></i> Image Generation</a>
+                        <a href="project.html?project=settings" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; color: var(--gray-800); text-decoration: none;"><i class="fas fa-cog"></i> Settings</a>
+                    </div>
+                </div>
+            </div>
+            <div class="avatar">NJ</div>
+        </header>
+
+        <div class="page-content">
+            <form id="createProjectForm" onsubmit="return handleSubmit(event)">
+                <div class="panel">
+                    <h3 class="panel-title"><i class="fas fa-folder"></i> Basic info</h3>
+                    <div class="form-group">
+                        <label class="form-label" for="projectName">Project name</label>
+                        <input type="text" id="projectName" class="form-input" placeholder="e.g. ImageStudio AI" required>
+                        <p class="form-hint">Used in test runs and reports. You can change this later.</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="projectDesc">Description (optional)</label>
+                        <input type="text" id="projectDesc" class="form-input" placeholder="Short description of the project">
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3 class="panel-title"><i class="fas fa-mobile-screen"></i> Default devices</h3>
+                    <p class="form-hint" style="margin-bottom: 12px;">Tests in this project will use these devices by default. You can override per test.</p>
+                    <div class="device-grid" id="deviceGrid">
+                        <div class="device-option" data-id="pixel7" onclick="toggleDevice(this)">
+                            <div class="device-option-icon"><i class="fas fa-laptop"></i></div>
+                            <div>
+                                <div class="device-option-name">Pixel 7 Pro Emulator</div>
+                                <div class="device-option-meta">API 34 • Android 14</div>
+                            </div>
+                        </div>
+                        <div class="device-option" data-id="pixel8" onclick="toggleDevice(this)">
+                            <div class="device-option-icon"><i class="fas fa-mobile-alt"></i></div>
+                            <div>
+                                <div class="device-option-name">Pixel 8 Pro</div>
+                                <div class="device-option-meta">USB • Physical</div>
+                            </div>
+                        </div>
+                        <div class="device-option" data-id="samsung" onclick="toggleDevice(this)">
+                            <div class="device-option-icon"><i class="fas fa-cloud"></i></div>
+                            <div>
+                                <div class="device-option-name">Firebase: Samsung S24</div>
+                                <div class="device-option-meta">Cloud</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3 class="panel-title"><i class="fas fa-clock"></i> Default cadence</h3>
+                    <p class="form-hint" style="margin-bottom: 12px;">How often should scheduled tests run? Applies to all tests in the project unless overridden.</p>
+                    <div class="cadence-options">
+                        <button type="button" class="cadence-option" data-value="none" onclick="selectCadence(this)">None</button>
+                        <button type="button" class="cadence-option" data-value="hourly" onclick="selectCadence(this)">Hourly</button>
+                        <button type="button" class="cadence-option" data-value="daily" onclick="selectCadence(this)">Daily</button>
+                        <button type="button" class="cadence-option selected" data-value="daily" data-time="02:00" onclick="selectCadence(this)">Daily 2:00 AM</button>
+                        <button type="button" class="cadence-option" data-value="weekly" onclick="selectCadence(this)">Weekly</button>
+                        <button type="button" class="cadence-option" data-value="custom" onclick="selectCadence(this)">Custom</button>
+                    </div>
+                    <div class="cadence-custom" id="cadenceCustom">
+                        <input type="time" class="form-input" id="customTime" value="02:00">
+                        <select class="form-input" id="customFreq">
+                            <option value="daily">Every day</option>
+                            <option value="weekly">Every week</option>
+                            <option value="weekdays">Weekdays only</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="panel variables-panel">
+                    <h3 class="panel-title"><i class="fas fa-key"></i> Project-level variables</h3>
+                    <p class="form-hint" style="margin-bottom: 12px;">Secrets and config shared by all tests (e.g. login, API keys). Stored securely.</p>
+                    <div class="variable-list" id="variableList">
+                        <div class="variable-item">
+                            <input type="text" class="variable-name" placeholder="LOGIN_EMAIL" value="LOGIN_EMAIL">
+                            <input type="text" class="variable-value" placeholder="user@example.com">
+                            <button type="button" class="variable-delete" onclick="removeVariable(this)" title="Remove"><i class="fas fa-trash"></i></button>
+                        </div>
+                        <div class="variable-item">
+                            <input type="text" class="variable-name" placeholder="LOGIN_PASSWORD" value="LOGIN_PASSWORD">
+                            <input type="password" class="variable-value" placeholder="••••••••">
+                            <button type="button" class="variable-delete" onclick="removeVariable(this)" title="Remove"><i class="fas fa-trash"></i></button>
+                        </div>
+                        <div class="variable-item">
+                            <input type="text" class="variable-name" placeholder="API_KEY" value="API_KEY">
+                            <input type="password" class="variable-value" placeholder="Optional">
+                            <button type="button" class="variable-delete" onclick="removeVariable(this)" title="Remove"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <button type="button" class="add-variable-btn" onclick="addVariable()"><i class="fas fa-plus"></i> Add variable</button>
+                    <div class="ai-hint">
+                        <i class="fas fa-brain"></i>
+                        <span><strong>AI tip:</strong> Use clear names like <code>LOGIN_EMAIL</code> or <code>BASE_URL</code>. Tests can reference them as <code>{{LOGIN_EMAIL}}</code>. Never commit real secrets to the repo—use project variables instead.</span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Create project</button>
+                    <a href="hub.html" class="btn btn-secondary"><i class="fas fa-times"></i> Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            document.getElementById('dark-toggle').classList.toggle('active');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+        if (localStorage.getItem('darkMode') === 'true') { document.body.classList.add('dark-mode'); document.getElementById('dark-toggle').classList.add('active'); }
+
+        function toggleDevice(el) { el.classList.toggle('selected'); }
+        function selectCadence(el) {
+            document.querySelectorAll('.cadence-option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+            const custom = document.getElementById('cadenceCustom');
+            if (el.dataset.value === 'custom') custom.classList.add('show');
+            else custom.classList.remove('show');
+        }
+        function addVariable() {
+            const list = document.getElementById('variableList');
+            const item = document.createElement('div');
+            item.className = 'variable-item';
+            item.innerHTML = '<input type="text" class="variable-name" placeholder="VAR_NAME">' +
+                '<input type="text" class="variable-value" placeholder="Value">' +
+                '<button type="button" class="variable-delete" onclick="removeVariable(this)" title="Remove"><i class="fas fa-trash"></i></button>';
+            list.appendChild(item);
+        }
+        function removeVariable(btn) {
+            const list = document.getElementById('variableList');
+            if (list.children.length <= 1) return;
+            btn.closest('.variable-item').remove();
+        }
+        document.addEventListener('click', function(e) {
+            if (!document.getElementById('projectSelectorWrap').contains(e.target))
+                document.getElementById('projectDropdown').classList.remove('show');
+        });
+        document.head.insertAdjacentHTML('beforeend', '<style>#projectDropdown.show{display:block!important;}</style>');
+        function handleSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('projectName').value.trim();
+            const devices = Array.from(document.querySelectorAll('.device-option.selected')).map(d => d.dataset.id);
+            const vars = {};
+            document.querySelectorAll('.variable-item').forEach(item => {
+                const k = item.querySelector('.variable-name').value.trim();
+                const v = item.querySelector('.variable-value').value;
+                if (k) vars[k] = v;
+            });
+            console.log('Create project', { name, devices, variables: Object.keys(vars) });
+            alert('Project "' + name + '" created. Redirecting to project page.');
+            window.location.href = 'project.html';
+            return false;
+        }
+    </script>
+</body>
+</html>
