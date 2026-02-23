@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QA Hub - Insights</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3A8DFF;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --light-gray: #f8f9fa;
+            --border-color: #e0e0e0;
+            --text-color: #333;
+            --text-muted: #888;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            background-color: var(--light-gray);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: #fff;
+            height: 100%;
+            padding: 20px;
+            border-right: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .sidebar-header .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-right: 10px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 20px;
+            margin: 0;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 20px;
+        }
+
+        .sidebar-nav a {
+            text-decoration: none;
+            color: #555;
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 8px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .sidebar-nav a.active, .sidebar-nav a:hover {
+            background-color: #e9f3ff;
+            color: var(--primary-color);
+        }
+
+        .sidebar-nav i {
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            padding: 20px 40px;
+            overflow-y: auto;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .main-header .title-group {
+             display: flex;
+             align-items: center;
+             gap: 15px;
+        }
+        
+        .main-header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .header-icons {
+            display: flex;
+            align-items: center;
+        }
+        
+        .header-icons i {
+            margin-left: 20px;
+            font-size: 20px;
+            color: #777;
+        }
+        .header-icons .fa-user-circle {
+            font-size: 28px;
+        }
+        
+        .status-badge {
+            font-size: 14px;
+            font-weight: 500;
+            padding: 5px 15px;
+            border-radius: 20px;
+            color: #fff;
+        }
+        .status-badge.failed { background-color: var(--danger-color); }
+        .status-badge.success { background-color: var(--success-color); }
+
+
+        .card {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        /* Test Run Card */
+        .test-run-container {
+            display: flex;
+            gap: 30px;
+        }
+
+        .timeline-section {
+            flex-grow: 1;
+        }
+
+        .video-section {
+            flex-shrink: 0;
+            width: 320px; /* Width of a typical phone screen recording */
+        }
+        
+        .video-section h3 { margin-top: 0; }
+        
+        video {
+            width: 100%;
+            border-radius: 8px;
+            background-color: #000;
+        }
+
+        /* Timeline */
+        .timeline {
+            margin-top: 10px;
+        }
+        .timeline-header {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .timeline-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            padding-bottom: 20px;
+        }
+        /* The main connecting line */
+        .timeline-steps::before {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 20px;
+            right: 20px;
+            height: 4px;
+            background-color: var(--border-color);
+        }
+        
+        .timeline-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            cursor: pointer;
+            width: 80px; /* Provide some width for text wrapping */
+            text-align: center;
+        }
+        
+        .step-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #fff;
+            border: 4px solid var(--border-color);
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 14px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .timeline-step .step-icon {
+            border-color: var(--success-color);
+            background-color: var(--success-color);
+        }
+        .timeline-step.failed .step-icon {
+            border-color: var(--danger-color);
+            background-color: var(--danger-color);
+        }
+        .timeline-step.pending .step-icon {
+            border-color: var(--border-color);
+            background-color: #fff;
+        }
+
+        .timeline-step.active .step-icon {
+            transform: scale(1.3);
+            border-width: 3px;
+            border-color: var(--primary-color) !important;
+        }
+
+        .step-label {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        .timeline-step.active .step-label {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .failure-indicator {
+            position: absolute;
+            top: -25px;
+            background-color: var(--danger-color);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Smart Analysis */
+        .analysis-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .analysis-item i {
+            color: var(--danger-color);
+            font-size: 16px;
+        }
+        
+        /* Logs */
+        .logs-section h3 { display: inline-block; margin-right: 15px; }
+        .logs-section .tabs { display: inline-block; }
+        .logs-section .tab {
+            border: none;
+            background: none;
+            font-size: 16px;
+            padding: 5px 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .logs-section .tab.active {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            font-weight: 500;
+        }
+        .logs-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background-color: var(--light-gray);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .log-container {
+            height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+        }
+        .log-entry {
+            padding: 8px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .log-entry:hover {
+            background-color: #e9f3ff;
+        }
+        .log-entry.active {
+            background-color: #d4e7ff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">Q</div>
+            <h1>QA Hub</h1>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="#"><i class="fas fa-th-large"></i> Hub</a></li>
+                <li><a href="#"><i class="fas fa-briefcase"></i> Workbench</a></li>
+                <li><a href="#" class="active"><i class="fas fa-chart-line"></i> Insights</a></li>
+                <li><a href="#"><i class="fas fa-sitemap"></i> Ecosystem</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="main-header">
+            <div class="title-group">
+                <h1>Insights</h1>
+            </div>
+            <div class="header-icons">
+                <i class="fas fa-bell"></i>
+                <i class="fas fa-user-circle"></i>
+            </div>
+        </header>
+
+        <section>
+            <div class="main-header">
+                 <div class="title-group">
+                    <h2>Test Run #123: Login & Checkout</h2>
+                    <span class="status-badge failed">Failed</span>
+                </div>
+            </div>
+           
+
+            <div class="card test-run-container">
+                <div class="timeline-section">
+                    <h3>Timeline</h3>
+                    <div class="timeline">
+                        <p class="timeline-header">Tested 1 hours ago @ 16:42</p>
+                        <div class="timeline-steps" id="timeline-steps">
+                            <!-- Steps will be dynamically injected by JS -->
+                        </div>
+                    </div>
+                </div>
+                <div class="video-section">
+                    <h3>Video</h3>
+                    <video id="testVideo" controls>
+                        <!-- Using a placeholder video of someone using a shopping app -->
+                        <source src="https://videos.pexels.com/video-files/5965935/5965935-hd_720_1366_25fps.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Smart Analysis</h3>
+                <div class="analysis-item">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Element 'Checkout Button' not found. AI suggestion: Check for dynamic IDs.</span>
+                </div>
+                 <div class="analysis-item">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Element 'Span Button' not found. AI suggestion: Check for dynamic IDs.</span>
+                </div>
+            </div>
+
+            <div class="card logs-section">
+                <div class="tabs">
+                    <button class="tab active">Detailed Logs</button>
+                    <button class="tab">Detailed Logs</button>
+                </div>
+                 <div class="log-container" id="log-container">
+                    <!-- Log entries will be dynamically injected by JS -->
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const video = document.getElementById('testVideo');
+            const timelineContainer = document.getElementById('timeline-steps');
+            const logContainer = document.getElementById('log-container');
+
+            // --- DATA: Define test steps, their status, and video timestamps (in seconds) ---
+            const steps = [
+                { id: 0, name: 'Login', time: 2, status: 'success', log: '2023-10-03T19:28:23.544 Test Logs — Click Completed' },
+                { id: 1, name: 'Forward', time: 6, status: 'success', log: '2023-10-03T19:28:27.112 Test Logs — Navigated to Product Screen' },
+                { id: 2, name: 'Click Login', time: 11.5, status: 'failed', log: '2023-10-03T19:28:32.586 ERROR: Element \'Checkout Button\' not found.' },
+                { id: 3, name: 'Homepaged', time: 18, status: 'pending', log: '2023-10-03T19:28:41.556 SKIPPED — Step did not run.' },
+                { id: 4, name: 'Fenash your smag Password', time: 25, status: 'pending', log: '2023-10-03T19:28:49.010 SKIPPED — Step did not run.' },
+                { id: 5, name: 'Pa In', time: 32, status: 'pending', log: '2023-10-03T19:28:56.831 SKIPPED — Test run aborted.' },
+            ];
+
+            // --- INITIALIZATION: Populate Timeline and Logs from data ---
+            steps.forEach(step => {
+                // Create timeline step
+                const stepEl = document.createElement('div');
+                stepEl.className = `timeline-step ${step.status}`;
+                stepEl.dataset.time = step.time;
+                stepEl.dataset.id = step.id;
+
+                let iconClass = 'fa-check';
+                if (step.status === 'failed') iconClass = 'fa-times';
+                if (step.status === 'pending') iconClass = '';
+
+                stepEl.innerHTML = `
+                    ${step.status === 'failed' ? '<div class="failure-indicator">Failed</div>' : ''}
+                    <div class="step-icon"><i class="fas ${iconClass}"></i></div>
+                    <div class="step-label">${step.name}</div>
+                `;
+                timelineContainer.appendChild(stepEl);
+                
+                // Create log entry
+                const logEl = document.createElement('div');
+                logEl.className = 'log-entry';
+                logEl.dataset.time = step.time;
+                logEl.dataset.id = step.id;
+                logEl.textContent = step.log;
+                logContainer.appendChild(logEl);
+            });
+            
+            const timelineSteps = document.querySelectorAll('.timeline-step');
+            const logEntries = document.querySelectorAll('.log-entry');
+
+            // --- EVENT LISTENERS ---
+
+            // 1. Sync UI when video plays
+            video.addEventListener('timeupdate', () => {
+                const currentTime = video.currentTime;
+                let activeStep = null;
+
+                // Find the current step based on video time
+                for (let i = steps.length - 1; i >= 0; i--) {
+                    if (currentTime >= steps[i].time) {
+                        activeStep = steps[i];
+                        break;
+                    }
+                }
+                
+                if (activeStep) {
+                    updateActiveUI(activeStep.id);
+                }
+            });
+
+            // 2. Add click listeners to timeline steps
+            timelineSteps.forEach(step => {
+                step.addEventListener('click', () => {
+                    const time = parseFloat(step.dataset.time);
+                    video.currentTime = time;
+                    video.play(); // Optional: auto-play when a step is clicked
+                    updateActiveUI(parseInt(step.dataset.id));
+                });
+            });
+            
+            // 3. Add click listeners to log entries
+            logEntries.forEach(log => {
+                log.addEventListener('click', () => {
+                    const time = parseFloat(log.dataset.time);
+                    video.currentTime = time;
+                    video.play();
+                    updateActiveUI(parseInt(log.dataset.id));
+                });
+            });
+
+            // --- HELPER FUNCTION to update the UI ---
+            function updateActiveUI(activeId) {
+                // Update timeline steps
+                timelineSteps.forEach(step => {
+                    step.classList.toggle('active', parseInt(step.dataset.id) === activeId);
+                });
+
+                // Update log entries
+                logEntries.forEach(log => {
+                    const logEl = log;
+                    const isLogActive = parseInt(logEl.dataset.id) === activeId;
+                    logEl.classList.toggle('active', isLogActive);
+
+                    // Scroll the active log into view
+                    if (isLogActive) {
+                        logEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
